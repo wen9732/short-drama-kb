@@ -300,7 +300,27 @@ for c in cards:
     elif m_sum + heavy > TOTAL_LIMIT:
         warnings.append(f"{rel_c}: 必读加最重一档按需 {m_sum + heavy} 字，超过 {TOTAL_LIMIT} 字")
 
-# 验错工具自检：错误库里能机器查的规则还管用
+# ---- 子级智能体规范卡检查（v4.0：.claude/agents/*.md）----
+AGENTS_DIR = os.path.join(ROOT, ".claude", "agents")
+agent_names = []
+if os.path.isdir(AGENTS_DIR):
+    for af in sorted(glob.glob(os.path.join(AGENTS_DIR, "*.md"))):
+        rel_a = os.path.relpath(af, ROOT)
+        atext = open(af, encoding="utf-8").read()
+        afm = re.match(r"^---\n(.*?)\n---", atext, re.S)
+        stem = os.path.splitext(os.path.basename(af))[0]
+        if not afm:
+            errors.append(f"{rel_a}: 缺少 frontmatter")
+            continue
+        aname = re.search(r"^name:\s*(.+)$", afm.group(1), re.M)
+        adesc = re.search(r"^description:\s*(.+)$", afm.group(1), re.M)
+        if not aname or aname.group(1).strip() != stem:
+            errors.append(f"{rel_a}: frontmatter name 与文件名不一致")
+        if not adesc:
+            errors.append(f"{rel_a}: 缺少 description")
+        agent_names.append(stem)
+
+# 验错工具与统一检索器自检：错误库机检规则 + 统一检索预设路径全链路可用
 sys.path.insert(0, os.path.join(ROOT, "tools"))
 try:
     import check_errors
@@ -309,7 +329,16 @@ try:
 except Exception as ex:  # noqa: BLE001
     errors.append(f"tools/check_errors.py 无法运行：{ex}")
 
+try:
+    import search_kb
+    if not search_kb.selftest():
+        errors.append("tools/search_kb.py 自检失败（见上方输出）")
+except Exception as ex:  # noqa: BLE001
+    errors.append(f"tools/search_kb.py 无法运行：{ex}")
+
 print(f"技能 {len(dirs)} 个：{', '.join(dirs)}")
+if agent_names:
+    print(f"子智能体 {len(agent_names)} 个：{', '.join(agent_names)}")
 if dir_report:
     print(dir_report)
 if report:
