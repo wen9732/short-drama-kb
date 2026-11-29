@@ -69,8 +69,8 @@ PRESETS = {
             ".claude/skills/cam-transitions/references/情绪音效与声音桥设计库.md",
         ],
         "bug_ids": [
-            "错29", "错30", "错31", "错32", "错33", "错34",
-            "错44", "错45", "错46", "错47", "错53", "错54", "错55", "错56", "错64",
+            "错65", "错64", "错33", "错30", "错29", "错31", "错32", "错34",
+            "错44", "错45", "错46", "错47", "错53", "错54", "错55", "错56",
         ],
         "extra_audit": ".claude/skills/fight-combat/references/打斗审核.md",
     },
@@ -470,9 +470,9 @@ def selftest():
             if not os.path.exists(os.path.join(ROOT, rel)):
                 print(f"search_kb 自检失败：预设 {pid} 引用了不存在的文件 {rel}")
                 ok = False
-    # 2. 验证错误库能解析 >= 64 条且命中 错64
+    # 2. 验证错误库能解析 >= 65 条且命中 错64 / 错65
     bugs = parse_bug_entries()
-    if len(bugs) < 64 or not any(b["id"] == "错64" for b in bugs):
+    if len(bugs) < 65 or not any(b["id"] == "错65" for b in bugs):
         print(f"search_kb 自检失败：错误库解析异常（仅解析到 {len(bugs)} 条）")
         ok = False
     # 3. 验证打斗检索能命中 A10/A07 和 错33/错64
