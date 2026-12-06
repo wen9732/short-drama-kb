@@ -46,8 +46,8 @@ VISUAL_INDEX = os.path.join(ROOT, "原始素材", "art-image", "索引.md")
 # 赛道预设配置：输入题材直接映射对应案例索引、核心技法卡与必查 Bug 范围（严守三轨隔离）
 PRESETS = {
     "fight": {
-        "aliases": ("fight", "打斗", "动作", "战斗", "cg打斗", "追逐", "斗法", "御剑", "巨物"),
-        "title": "打斗 / 3A动作 / 超能力 / 巨物赛道",
+        "aliases": ("fight", "打斗", "动作", "战斗", "cg打斗", "追逐", "斗法", "御剑", "巨物", "无双", "割草", "国漫", "水墨", "纳米", "丝线", "气场", "闪帧", "冲击帧", "三色冲击帧", "硬切", "雾山", "符文", "文雅", "宗师"),
+        "title": "打斗 / 3A动作 / 无双割草 / 雾山硬切 / 国漫奇观 / 巨物赛道",
         "track": "视频执行线（exec-seedance25 + fight-combat）",
         "case_indexes": [
             "范例/动作-打斗/索引.md",
@@ -59,10 +59,17 @@ PRESETS = {
             ".claude/skills/fight-combat/SKILL.md",
             ".claude/skills/fight-combat/references/3A动作导演实战操控手册.md",
             ".claude/skills/fight-combat/references/打斗审核.md",
+            ".claude/skills/fight-combat/references/高能写法-实拍与CG.md",
+            ".claude/skills/fight-combat/references/高能写法-动画与仙侠.md",
+            ".claude/skills/fight-combat/references/无双割草与高燃风格化技法.md",
+            ".claude/skills/fight-combat/references/国漫七系特效视觉内核库.md",
             ".claude/skills/fight-combat/references/武学流派与兵器招式库.md",
             ".claude/skills/fight-combat/references/连招突进与攻防技法库.md",
             ".claude/skills/fight-combat/references/受力破坏与特效.md",
             ".claude/skills/fight-combat/references/多人调度与近战拆招.md",
+            ".claude/skills/fight-combat/references/动作语言.md",
+            ".claude/skills/fight-combat/references/角色设定与身体动力学.md",
+            ".claude/skills/fight-combat/references/裂变法.md",
             ".claude/skills/cam-shot/references/空间与调度.md",
             ".claude/skills/cam-shot/references/实战运镜指令与裂变库.md",
             ".claude/skills/cam-shot/references/非真人与顶级CG全局视觉定调库.md",
@@ -88,12 +95,15 @@ PRESETS = {
             ".claude/skills/genre-korean-noir/SKILL.md",
             ".claude/skills/cam-shot/references/情境化全局影调与器材美学库.md",
             ".claude/skills/cam-shot/references/镜头配方.md",
+            ".claude/skills/cam-shot/references/叙事运镜机制.md",
+            ".claude/skills/cam-shot/references/摄影机状态与连贯.md",
             ".claude/skills/cam-transitions/references/情绪音效与声音桥设计库.md",
             ".claude/skills/exec-seedance25/references/常规标杆补充示范集.md",
+            ".claude/skills/exec-seedance25/references/经典标杆修订示范集.md",
         ],
         "bug_ids": [
-            "错15", "错16", "错17", "错18", "错19", "错20", "错22", "错25",
-            "错35", "错36", "错38", "错48", "错49", "错51", "错52", "错57",
+            "错65", "错15", "错16", "错17", "错18", "错19", "错20", "错22", "错25",
+            "错35", "错36", "错38", "错46", "错48", "错49", "错51", "错52", "错57",
         ],
         "extra_audit": None,
     },
@@ -109,10 +119,12 @@ PRESETS = {
             ".claude/skills/exec-seedance25/references/分镜式写法.md",
             ".claude/skills/cam-shot/references/情境化全局影调与器材美学库.md",
             ".claude/skills/cam-shot/references/镜头配方.md",
+            ".claude/skills/cam-shot/references/叙事运镜机制.md",
             ".claude/skills/cam-shot/references/实战运镜指令与裂变库.md",
+            ".claude/skills/cam-transitions/references/切点速查.md",
             ".claude/skills/cam-transitions/references/情绪音效与声音桥设计库.md",
         ],
-        "bug_ids": ["错20", "错37", "错42", "错57", "错58", "错59", "错60", "错61", "错62", "错63"],
+        "bug_ids": ["错65", "错20", "错37", "错42", "错57", "错58", "错59", "错60", "错61", "错62", "错63"],
         "extra_audit": None,
     },
     "anime": {
@@ -129,7 +141,7 @@ PRESETS = {
             ".claude/skills/exec-cg-animation/references/动漫短剧常见Bug推导与防翻车手册.md",
             ".claude/skills/cam-shot/references/非真人与顶级CG全局视觉定调库.md",
         ],
-        "bug_ids": ["错20", "错46", "错60", "错63"],
+        "bug_ids": ["错65", "错20", "错46", "错60", "错63"],
         "extra_audit": ".claude/skills/exec-cg-animation/references/动漫短剧常见Bug推导与防翻车手册.md",
     },
     "drama": {
@@ -142,13 +154,21 @@ PRESETS = {
             "范例/国风修仙/索引.md",
         ],
         "skill_refs": [
+            ".claude/skills/exec-seedance25/SKILL.md",
             ".claude/skills/exec-seedance25/references/剧本转分镜通用路线.md",
             ".claude/skills/exec-seedance25/references/通用写法工作流与示范.md",
+            ".claude/skills/exec-seedance25/references/经典标杆修订示范集.md",
+            ".claude/skills/exec-seedance25/references/导演语法.md",
+            ".claude/skills/cam-director/references/导演库总表.md",
             ".claude/skills/cam-shot/references/空间与调度.md",
+            ".claude/skills/cam-shot/references/叙事运镜机制.md",
+            ".claude/skills/cam-shot/references/摄影机状态与连贯.md",
             ".claude/skills/cam-shot/references/情境化全局影调与器材美学库.md",
             ".claude/skills/cam-transitions/SKILL.md",
+            ".claude/skills/cam-transitions/references/切点速查.md",
+            ".claude/skills/cam-transitions/references/情绪音效与声音桥设计库.md",
         ],
-        "bug_ids": ["错15", "错20", "错24", "错27", "错39", "错43", "错45", "错57", "错60", "错63"],
+        "bug_ids": ["错65", "错15", "错20", "错24", "错27", "错39", "错43", "错45", "错57", "错60", "错63"],
         "extra_audit": None,
     },
     "image": {
@@ -178,6 +198,42 @@ PRESETS = {
         ],
         "bug_ids": ["错63"],
         "extra_audit": None,
+    },
+    "reverse": {
+        "aliases": ("reverse", "反推", "视频反推", "拉片", "复刻", "1:1", "反推强化", "二次加工", "重锻", "modea", "modeb", "modec"),
+        "title": "全题材视频反推 × 四轨分流二次导演重锻枢纽（剧情/表演/分镜/动作）",
+        "track": "视频执行线总枢纽（工位/视频反推.md → exec-seedance25 + cam-shot + perf-* + fight-combat）",
+        "case_indexes": [
+            "范例/动作-打斗/索引.md",
+            "范例/镜头-转场/索引.md",
+            "范例/真人情绪表演/索引.md",
+            "范例/科幻悬疑/索引.md",
+            "范例/国风修仙/索引.md",
+        ],
+        "skill_refs": [
+            ".claude/skills/exec-seedance25/references/视频反推与二次重锻工作流.md",
+            ".claude/skills/cam-shot/references/反推镜头DNA与AI稳定性重建.md",
+            ".claude/skills/fight-combat/SKILL.md",
+            ".claude/skills/fight-combat/references/3A动作导演实战操控手册.md",
+            ".claude/skills/fight-combat/references/高能写法-实拍与CG.md",
+            ".claude/skills/fight-combat/references/高能写法-动画与仙侠.md",
+            ".claude/skills/fight-combat/references/受力破坏与特效.md",
+            ".claude/skills/fight-combat/references/动作语言.md",
+            ".claude/skills/fight-combat/references/角色设定与身体动力学.md",
+            ".claude/skills/fight-combat/references/多人调度与近战拆招.md",
+            ".claude/skills/fight-combat/references/无双割草与高燃风格化技法.md",
+            ".claude/skills/cam-shot/references/空间与调度.md",
+            ".claude/skills/cam-shot/references/镜头配方.md",
+            ".claude/skills/cam-shot/references/实战运镜指令与裂变库.md",
+            ".claude/skills/cam-transitions/references/情绪音效与声音桥设计库.md",
+            ".claude/skills/perf-restrained/SKILL.md",
+            ".claude/skills/perf-explosive/SKILL.md",
+        ],
+        "bug_ids": [
+            "错65", "错64", "错30", "错33", "错34", "错46", "错47",
+            "错29", "错31", "错32", "错55", "错56",
+        ],
+        "extra_audit": ".claude/skills/fight-combat/references/打斗审核.md",
     },
 }
 
@@ -354,6 +410,53 @@ def search_bugs(tokens, fixed_ids=None, top=10):
     return hits[:top]
 
 
+def extract_slice(file_rel, item_spec):
+    """按层级（## 向下包含全部子 ### 直到下一个 ##；### 到下一个 ##/###）定点提取切片，返回 (rel, title, body) 或 None。"""
+    path = file_rel if os.path.isabs(file_rel) else os.path.join(ROOT, file_rel)
+    if not os.path.exists(path):
+        return None
+    text = read_text(path)
+    pat = re.compile(r"^(#{2,3})\s+(.+)$", re.M)
+    heads = list(pat.finditer(text))
+
+    def section_end(idx):
+        lvl = len(heads[idx].group(1))
+        for j in range(idx + 1, len(heads)):
+            if len(heads[j].group(1)) <= lvl:
+                return heads[j].start()
+        return len(text)
+
+    spec = item_spec.strip()
+    target = None
+    # 1. 优先匹配 错NN
+    if re.fullmatch(r"错\d+", spec):
+        for i, h in enumerate(heads):
+            if h.group(2).strip().startswith(spec):
+                target = (h.group(2).strip(), text[h.start():section_end(i)].strip())
+                break
+    # 2. 纯数字：先按 "第N条" / "第 N 条" 匹配，其次按小节序号匹配
+    if target is None and spec.isdigit():
+        num = int(spec)
+        item_re = re.compile(rf"第\s*{num}\s*条(?!\d)")
+        for i, h in enumerate(heads):
+            if item_re.search(h.group(2)):
+                target = (h.group(2).strip(), text[h.start():section_end(i)].strip())
+                break
+        if target is None and 1 <= num <= len(heads):
+            h = heads[num - 1]
+            target = (h.group(2).strip(), text[h.start():section_end(num - 1)].strip())
+    # 3. 按关键词模糊匹配小节标题
+    if target is None:
+        sl = spec.lower()
+        for i, h in enumerate(heads):
+            if sl in h.group(2).lower():
+                target = (h.group(2).strip(), text[h.start():section_end(i)].strip())
+                break
+    if target is None:
+        return (relpath(path), None, None)
+    return (relpath(path), target[0], target[1])
+
+
 def slice_file(file_rel, item_spec=None, max_chars=2600):
     path = file_rel if os.path.isabs(file_rel) else os.path.join(ROOT, file_rel)
     if not os.path.exists(path):
@@ -364,50 +467,26 @@ def slice_file(file_rel, item_spec=None, max_chars=2600):
     pat = re.compile(r"^(#{2,3})\s+(.+)$", re.M)
     heads = list(pat.finditer(text))
     if not item_spec:
+        def section_end(idx):
+            lvl = len(heads[idx].group(1))
+            for j in range(idx + 1, len(heads)):
+                if len(heads[j].group(1)) <= lvl:
+                    return heads[j].start()
+            return len(text)
+
         # 列出文件内所有可切片条目目录
         print(f"=== 文件目录：{relpath(path)}（共 {len(text)} 字，{len(heads)} 个小节）===")
         for idx, h in enumerate(heads, 1):
-            end = heads[idx].start() if idx < len(heads) else len(text)
-            seg_len = end - h.start()
+            seg_len = section_end(idx - 1) - h.start()
             print(f"  [{idx:02d}] {h.group(1)} {h.group(2).strip()}  ({seg_len} 字)")
         return 0
 
-    spec = item_spec.strip()
-    target = None
-    # 1. 优先匹配 错NN
-    if re.fullmatch(r"错\d+", spec):
-        for i, h in enumerate(heads):
-            if h.group(2).strip().startswith(spec):
-                end = heads[i + 1].start() if i + 1 < len(heads) else len(text)
-                target = (h.group(2).strip(), text[h.start():end].strip())
-                break
-    # 2. 纯数字：先按 "第N条" / "第 N 条" 匹配，其次按小节序号匹配
-    if target is None and spec.isdigit():
-        num = int(spec)
-        item_re = re.compile(rf"第\s*{num}\s*条(?!\d)")
-        for i, h in enumerate(heads):
-            if item_re.search(h.group(2)):
-                end = heads[i + 1].start() if i + 1 < len(heads) else len(text)
-                target = (h.group(2).strip(), text[h.start():end].strip())
-                break
-        if target is None and 1 <= num <= len(heads):
-            h = heads[num - 1]
-            end = heads[num].start() if num < len(heads) else len(text)
-            target = (h.group(2).strip(), text[h.start():end].strip())
-    # 3. 按关键词模糊匹配小节标题或正文
-    if target is None:
-        sl = spec.lower()
-        for i, h in enumerate(heads):
-            if sl in h.group(2).lower():
-                end = heads[i + 1].start() if i + 1 < len(heads) else len(text)
-                target = (h.group(2).strip(), text[h.start():end].strip())
-                break
-    if target is None:
-        print(f"未在 {relpath(path)} 中找到匹配「{spec}」的条目。去掉 --item 可查看全部目录。", file=sys.stderr)
+    rel, title, body = extract_slice(file_rel, item_spec)
+    if title is None:
+        print(f"未在 {rel} 中找到匹配「{item_spec.strip()}」的条目。去掉 --item 可查看全部目录。", file=sys.stderr)
         return 1
 
-    title, body = target
-    print(f"=== 定点切片：{relpath(path)} :: {title}（原长 {len(body)} 字）===")
+    print(f"=== 定点切片：{rel} :: {title}（原长 {len(body)} 字）===")
     if len(body) > max_chars:
         print(body[:max_chars])
         print(f"\n... [已按 --max-chars {max_chars} 截断，剩余 {len(body) - max_chars} 字；如需全文请调大 --max-chars]")
@@ -484,19 +563,29 @@ def selftest():
     if not any(e["id"] == "错64" for _, e in b_hits):
         print("search_kb 自检失败：未能从错误库检索命中 错64")
         ok = False
-    # 4. 验证技能检索能命中 3A动作导演实战操控手册
+    # 4. 验证技能检索能命中 3A动作导演实战操控手册 与 视频反推与二次重锻工作流
     s_hits = search_skills(["动量", "实体化"], top=5)
     if not any("3A动作导演实战操控手册.md" in rp for _, rp, _, _ in s_hits):
         print("search_kb 自检失败：未能从技能库命中 3A动作导演实战操控手册.md")
+        ok = False
+    r_hits = search_skills(["反推", "站桩", "洗毒"], top=5)
+    if not any("视频反推与二次重锻工作流.md" in rp for _, rp, _, _ in r_hits):
+        print("search_kb 自检失败：未能从技能库命中 视频反推与二次重锻工作流.md")
+        ok = False
+    # 5. 验证 ## 层级切片向下包含子 ### 正文（修复 500 式空切 Bug）
+    sl_res = extract_slice(".claude/skills/fight-combat/references/国漫七系特效视觉内核库.md", "纳米系")
+    if not sl_res or not sl_res[2] or len(sl_res[2]) < 500:
+        got_len = len(sl_res[2]) if sl_res and sl_res[2] else 0
+        print(f"search_kb 自检失败：500式「纳米系」层级切片异常（仅 {got_len} 字）")
         ok = False
     return ok
 
 
 def main():
-    ap = argparse.ArgumentParser(description="short-drama-kb v4.0 统一轻量检索与定点切片工具")
+    ap = argparse.ArgumentParser(description="short-drama-kb v4.5 统一轻量检索与定点切片工具")
     ap.add_argument("query", nargs="*", help="检索关键词（空格分隔）")
     ap.add_argument("--mode", choices=("all", "cases", "skills", "bugs", "visual"), default="all", help="检索范围")
-    ap.add_argument("--preset", help="赛道预设：fight/打斗、emotion/情绪、tvc/广告、anime/动画、drama/短剧、image/生图、audio/音效")
+    ap.add_argument("--preset", help="赛道预设：fight/打斗、reverse/反推、emotion/情绪、tvc/广告、anime/动画、drama/短剧、image/生图、audio/音效")
     ap.add_argument("--slice", dest="slice_path", help="定点切片的目标文件相对路径")
     ap.add_argument("--item", help="与 --slice 配合：条号(如 1)、错误号(如 错64)或小节关键词；省略则列出目录")
     ap.add_argument("--max-chars", type=int, default=2600, help="切片输出最大字符数（默认 2600）")

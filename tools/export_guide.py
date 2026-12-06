@@ -8,6 +8,7 @@
 用法：python3 tools/export_guide.py   → 系统提示词/导出/给其他AI的接入说明.md
 （`python3 tools/export_agent.py --all` 结束时会自动调用本脚本）
 """
+import datetime
 import os
 import re
 import subprocess
@@ -53,10 +54,11 @@ def main():
     )
     history = re.findall(r"^# (v\d+\.\d+｜.+)$", read("CHANGELOG.md"), re.M)
 
+    exported_at = datetime.datetime.now().strftime("%Y-%m-%d %H:%M")
     parts = [
         "# 短剧编导知识库｜给其他 AI 的接入说明（日志＋调用方式）",
         "",
-        f"> 由 `tools/export_guide.py` 从知识库 {ver}（提交 {commit()}）自动导出，不要手改。规则改了、升了版本，重新运行一次。",
+        f"> 由 `tools/export_guide.py` 从知识库 {ver}（导出时间：{exported_at} · 提交 {commit()}）自动导出，不要手改。规则改了、升了版本，重新运行一次。",
         "> 用法：把这份文件整份交给其他 AI（GPT、豆包、Kimi、新开的 Claude 窗口……），放在最前面。它说明了这个知识库是什么、怎么接入、怎么下口令、现在进展到哪。",
         "",
         "---",
@@ -78,9 +80,10 @@ def main():
     ]
     names = {"导演.md": "剧本 → 导演设计 → Seedance 提示词（通用剧情/TVC/短剧）",
              "动作导演.md": "【独立动作线】3A CG/实拍/仙侠/巨物高能打斗分镜与提示词（隔离慢镜文戏）",
+             "视频反推.md": "【专属反推重锻枢纽】参考视频拉片 → 按镜四轨洗毒二次导演加工 → Seedance 2.5 编译",
              "动画导演.md": "【独立动画线】CG 3D/2D/混媒/毛毡定格与拟人动物 IP 短剧",
              "情绪导演.md": "真人情绪戏（克制／爆发）",
-             "爆款策划.md": "短视频选题", "编导总监.md": "总控、挑错、批改", "美学图像.md": "美术定调、参考图、生图提示词",
+             "爆款策划.md": "短视频选题", "编导总监.md": "总控、挑错、批改", "美学图像.md": "美术定调、参考图、生图提示词与外科剥离合同",
              "音效配乐.md": "Doubao-Seed-Audio 1.0 独立音效与配乐设计（支持提示词转音效）"}
     for f in exports:
         parts.append(f"| {names.get(f, os.path.splitext(f)[0])} | `系统提示词/导出/{f}` |")

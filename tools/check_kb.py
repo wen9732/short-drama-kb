@@ -300,7 +300,45 @@ for c in cards:
     elif m_sum + heavy > TOTAL_LIMIT:
         warnings.append(f"{rel_c}: 必读加最重一档按需 {m_sum + heavy} 字，超过 {TOTAL_LIMIT} 字")
 
-# ---- 子级智能体规范卡检查（v4.0：.claude/agents/*.md）----
+# ---- 跨工位有向环检测（防工位互引死循环）----
+station_files = sorted(glob.glob(os.path.join(ROOT, "工位", "*.md")))
+station_graph = {}
+for sf in station_files:
+    s_rel = os.path.relpath(sf, ROOT).replace("\\", "/")
+    s_sec = sections(open(sf, encoding="utf-8").read())
+    targets = []
+    for k in ("必读", "按需"):
+        for line in s_sec.get(k, []):
+            for p in PATH.findall(line):
+                p_norm = p.replace("\\", "/")
+                if p_norm.startswith("工位/") and not p_norm.startswith("工位/_共用/") and p_norm.endswith(".md"):
+                    targets.append(p_norm)
+    station_graph[s_rel] = sorted(set(targets))
+
+vis_state = {}  # 0/None=未访, 1=访问中, 2=已完成
+
+
+def _dfs_station(node, stack):
+    vis_state[node] = 1
+    for nxt in station_graph.get(node, []):
+        if vis_state.get(nxt) == 1:
+            cyc = " -> ".join(stack[stack.index(nxt):] + [nxt])
+            errors.append(f"工位引用存在死循环（DAG成环）：{cyc}")
+        elif vis_state.get(nxt) is None and nxt in station_graph:
+            _dfs_station(nxt, stack + [nxt])
+    vis_state[node] = 2
+
+
+for s_node in station_graph:
+    if vis_state.get(s_node) is None:
+        _dfs_station(s_node, [s_node])
+
+# ---- 子级智能体规范卡与管理协议审计（v4.4：.claude/agents/*.md）----
+SUBAGENT_PROTOCOL = os.path.join(ROOT, "工位", "_共用", "子机器人管理协议.md")
+if not os.path.exists(SUBAGENT_PROTOCOL):
+    errors.append("缺少子机器人管理审核协议：工位/_共用/子机器人管理协议.md")
+
+FORBIDDEN_AGENT_TOOLS = {"write_file", "edit_file", "delete_file", "invoke_subagent", "define_subagent", "swarm"}
 AGENTS_DIR = os.path.join(ROOT, ".claude", "agents")
 agent_names = []
 if os.path.isdir(AGENTS_DIR):
@@ -314,10 +352,29 @@ if os.path.isdir(AGENTS_DIR):
             continue
         aname = re.search(r"^name:\s*(.+)$", afm.group(1), re.M)
         adesc = re.search(r"^description:\s*(.+)$", afm.group(1), re.M)
+        atools = re.search(r"^tools:\s*(.+)$", afm.group(1), re.M)
         if not aname or aname.group(1).strip() != stem:
             errors.append(f"{rel_a}: frontmatter name 与文件名不一致")
         if not adesc:
             errors.append(f"{rel_a}: 缺少 description")
+        if not atools:
+            errors.append(f"{rel_a}: 缺少 tools 权限声明（必须最小化只读隔离）")
+        else:
+            declared = {t.strip() for t in re.split(r"[,，\s]+", atools.group(1).strip()) if t.strip()}
+            bad_tools = sorted(declared & FORBIDDEN_AGENT_TOOLS)
+            if bad_tools:
+                errors.append(f"{rel_a}: 越权声明禁止工具（禁写盘/禁嵌套拉起子代理防死循环）→ {', '.join(bad_tools)}")
+        if stem == "case-scout" and "700" not in atext:
+            errors.append(f"{rel_a}: 未声明 ≤700 字输出封顶红线")
+        if stem == "bug-auditor":
+            if "350" not in atext:
+                errors.append(f"{rel_a}: 未声明 ≤350 字输出封顶红线")
+            if "1 轮" not in atext and "1轮" not in atext:
+                errors.append(f"{rel_a}: 未声明 1 轮封顶防拉锯死循环红线")
+            if "DISCUSS" not in atext:
+                errors.append(f"{rel_a}: 未声明 DISCUSS 创作取舍上交机制（防过度约束）")
+        if stem == "asset-director" and "三轨" not in atext:
+            errors.append(f"{rel_a}: 未声明图/视/音三轨物理隔离红线")
         agent_names.append(stem)
 
 # 验错工具与统一检索器自检：错误库机检规则 + 统一检索预设路径全链路可用

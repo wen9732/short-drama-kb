@@ -56,7 +56,7 @@ COMBAT_TRAPS = [
     (re.compile(r"剑指|并指"), "抽象手势词（错33）：「剑指/并指」易生成胸前傻比划手势，改用「左掌向前猛推/握拳后拽」"),
     (re.compile(r"两个小点|几个像素"), "远景丢力量（错30）：重击与破坏写成「两个小点」会彻底丢失力量感与人物身份，改用「同框广角中全景随人物急跟」"),
     (re.compile(r"谁都不动|相抵[^。，\n]{0,6}不动"), "交手死冻词（错33）：交手中写「谁都不动/相抵不动」会导致两人在半空水平冻住1.5秒，改成碰撞后立刻弹开、滑退犁地或压穿楼板"),
-    (re.compile(r"(?<![毫厘微纳])(?:[2-9]|\d{2,}|[两三四五六七八九十]+)米(?![白灰黄黑红蓝绿褐素色粉面])"), "抽象米数距离（错40）：模型缺乏绝对米制标尺感，建议把精确米数改成可见身体/物件比例参照（如「相隔约两个身位」「隔着一张长桌」）"),
+    (re.compile(r"(?<![毫厘微纳])(?:[2-9](?:\.\d+)?|\d{2,}(?:\.\d+)?|1\.\d+|[两三四五六七八九十]+)\s*米(?![白灰黄黑红蓝绿褐素色粉面])"), "抽象米数距离（错40）：模型缺乏绝对米制标尺感，建议把精确米数改成可见身体/物件比例参照（如「相隔约两个身位」「隔着一张长桌」）"),
     (re.compile(r"(?:脚踹|脚踢|踹中|踢中)[^。，\n]{0,10}(?:符|纸|鹤|针|丸|铃)|(?:脚锋|鞋底|靴底)[^。，\n]{0,10}(?:炸开|喷出|射出|气浪|音爆|火焰|光束)|离脚[^。，\n]{0,4}射"), "肢体劫持小道具能量源（E011/错53）：脚踢仅限长刀刀柄等大体积刚体长兵，对轻小符纸/法器写「脚踹/脚锋炸开/离脚射出」极易吞掉道具、变成滑稽的鞋底喷火；改用手部清晰施法甩出大轮廓实体法器，并锁死双靴/肢体暗色不发光"),
     (re.compile(r"(?:飞剑|长剑|利剑)[^。，\n]{0,8}(?:悬停|悬锁|静止|插水|插地|围成圆环|星形)|(?:死死架在一起|双剑相抵)[^。，\n]{0,6}(?:角力|不动)"), "飞剑静帧/双剑死锁（E012/错54/错33）：飞剑写悬停、插水、围成圆环/星形会退化成静态日光灯管或米字星，双剑死架角力必触发半空死冻；改写成三层附魔物理构造＋统一单向高速动态模糊齐射，接触后立即弹开滑退或炸毁地形"),
     (re.compile(r"(?:正侧脸|正脸|转头)[^。，\n]{0,4}(?:面对镜头|面向镜头|直视镜头)|绝不直视镜头|不看镜头"), "破第四面墙视线陷阱（E012/错55）：正文写「面对镜头」或负向词「绝不直视镜头/不看镜头」反而易触发人物直盯镜头；一律改用正向「纯60度侧脸＋具体画外空间目标（如画左上方树梢/深渊）＋顺视线急摇切目标」"),
@@ -133,18 +133,67 @@ CN_NUM = {
 }
 
 
+BARE_SHOT_LINE = re.compile(
+    r"^([ \t]*)(?:[-*•]\s*)?"
+    r"(?:"
+    r"(?:[\[【(（]\s*)?(\d+)\s*[-–—]\s*(\d+)\s*秒(?:\s*[\]】)）])?"
+    r"|"
+    r"[\[【]\s*(\d{1,2}):(\d{2})\s*[-–—]\s*(\d{1,2}):(\d{2})\s*[\]】]"
+    r")"
+    r"(?:[：:｜|]\s*|(?<=[\]】)）])\s*|\s+(?=\S))"
+)
+PROMPT_HINT = re.compile(r"@图片\d+|不要字幕|【(?:分镜|画面|时间轴|任务|保护项)】|\d+秒[，,]")
+
+
 def unify_shots(text):
-    """把「SHOT 01｜0–2秒」「分镜一（0-5秒）」「分镜十一｜0-5秒」统一成「镜头N（0-5秒）」再查。"""
+    """把「SHOT 01｜0–2秒」「分镜一（0-5秒）」「分镜十一｜0-5秒」及裸时间戳行「0-2秒：」「[00:00-00:02]」统一成「镜头N（0-5秒）」再查。"""
     text = re.sub(
         r"SHOT\s*0*(\d+)\s*[｜|]\s*(\d+)\s*[-–—]\s*(\d+)\s*秒",
         lambda m: f"镜头{m.group(1)}（{m.group(2)}-{m.group(3)}秒）",
         text,
     )
-    return re.sub(
+    text = re.sub(
         r"分镜(二十|十[一二三四五六七八九]|[一二三四五六七八九十]|\d+)\s*(?:[（(]\s*(\d+)\s*[-–—]\s*(\d+)\s*秒\s*[）)]|[｜|]\s*(\d+)\s*[-–—]\s*(\d+)\s*秒)",
         lambda m: f"镜头{CN_NUM.get(m.group(1), m.group(1))}（{m.group(2) or m.group(4)}-{m.group(3) or m.group(5)}秒）",
         text,
     )
+    out = []
+    bare_idx = 0
+    for line in text.splitlines(keepends=True):
+        stripped = line.lstrip()
+        if stripped.startswith(("```", "#")):
+            bare_idx = 0
+            out.append(line)
+            continue
+        if "镜头" not in line:
+            m = BARE_SHOT_LINE.match(line)
+            if m:
+                bare_idx += 1
+                if m.group(2) is not None:
+                    a, b = m.group(2), m.group(3)
+                else:
+                    a = str(int(m.group(4)) * 60 + int(m.group(5)))
+                    b = str(int(m.group(6)) * 60 + int(m.group(7)))
+                line = f"{m.group(1)}镜头{bare_idx}（{a}-{b}秒）｜{line[m.end():]}"
+        out.append(line)
+    return "".join(out)
+
+
+def _check_combat_rules(active_text, tag, errors, notes):
+    """独立动作硬阻断与陷阱扫描：无论带不带标准镜头号，都不放水。"""
+    for pat, msg in COMBAT_BLOCKERS:
+        for m in sorted(set(pat.findall(active_text))):
+            errors.append(f"{tag} 出现「{m}」→ {msg}")
+    for cm in COLLAPSE_PAT.finditer(active_text):
+        tail = active_text[cm.end():cm.end() + 110]
+        if COLLAPSE_RUN_PAT.search(tail) and not COLLAPSE_BRIDGE_PAT.search(tail):
+            errors.append(f"{tag} 出现「{cm.group(0)}」后跳过「甩镜至人物建立威胁关系」直接奔跑/踏石（E016/错64）：大型物体倒塌后必须先甩镜落到人物与倒塌物同框建立站位危机关系，再开始躲避或借力反击")
+    clashes = MULTI_CLASH_PAT.findall(active_text)
+    if len(clashes) >= 3:
+        errors.append(f"{tag} 单段内反复出现{len(clashes)}次正面武器硬碰/对撞词（{'、'.join(sorted(set(clashes)))}）→ 易逼迫模型中途停步重置姿态凑对砍并拖成长时AI对拼（E016/错33/错64），全段至多留1次极短瞬时接触立刻破防弹开")
+    for pat, msg in COMBAT_TRAPS:
+        for m in sorted(set(pat.findall(active_text))):
+            notes.append(f"{tag} 出现「{m}」→ {msg}")
 
 
 def check(draft, script=None):
@@ -211,19 +260,7 @@ def check(draft, script=None):
             shots_text = block[first:]
             cut_protect = shots_text.find("【保护项】")
             active_shots_text = shots_text[:cut_protect] if cut_protect > 0 else shots_text
-            for pat, msg in COMBAT_BLOCKERS:
-                for m in sorted(set(pat.findall(active_shots_text))):
-                    errors.append(f"{tag} 出现「{m}」→ {msg}")
-            for cm in COLLAPSE_PAT.finditer(active_shots_text):
-                tail = active_shots_text[cm.end():cm.end() + 110]
-                if COLLAPSE_RUN_PAT.search(tail) and not COLLAPSE_BRIDGE_PAT.search(tail):
-                    errors.append(f"{tag} 出现「{cm.group(0)}」后跳过「甩镜至人物建立威胁关系」直接奔跑/踏石（E016/错64）：大型物体倒塌后必须先甩镜落到人物与倒塌物同框建立站位危机关系，再开始躲避或借力反击")
-            clashes = MULTI_CLASH_PAT.findall(active_shots_text)
-            if len(clashes) >= 3:
-                errors.append(f"{tag} 单段内反复出现{len(clashes)}次正面武器硬碰/对撞词（{'、'.join(sorted(set(clashes)))}）→ 易逼迫模型中途停步重置姿态凑对砍并拖成长时AI对拼（E016/错33/错64），全段至多留1次极短瞬时接触立刻破防弹开")
-            for pat, msg in COMBAT_TRAPS:
-                for m in sorted(set(pat.findall(active_shots_text))):
-                    notes.append(f"{tag} 出现「{m}」→ {msg}")
+            _check_combat_rules(active_shots_text, tag, errors, notes)
             locked = set(LOCK.findall(block))
             masked = shots_text
             for name in all_names:
@@ -234,6 +271,13 @@ def check(draft, script=None):
             for line in block.splitlines():
                 if LOCK.match(line) and ABSOLUTE.search(line):
                     notes.append(f"{tag} 锁定里写了绝对状态「{line.strip()[:40]}」：核对本段每个镜头有没有违反，违反就改锁定，写清这一段的实际状态")
+        else:
+            # 兜底防放水：无标准分镜头的连续散文/一镜到底裸稿，照样执行动作硬阻断与陷阱扫描
+            cut_protect = block.find("【保护项】")
+            active_raw = block[:cut_protect] if cut_protect > 0 else block
+            _check_combat_rules(active_raw, tag, errors, notes)
+            if PROMPT_HINT.search(block):
+                notes.append(f"{tag} 未识别到标准镜头时间戳（如「镜头1（0-2秒）」或「0-2秒：」）：已执行动作硬阻断扫描，但时间戳连续性未校验")
 
         # 空反应镜
         for seg in shot_paragraphs(block):
@@ -392,6 +436,25 @@ def selftest():
         if want not in tn9:
             print("验错自检失败，E016提醒检查没查到：", want)
             return False
+    # 裸时间戳行（0-2秒：）＋ 散文一镜到底裸稿防放水回归校验（v4.4）
+    e10, n10 = check("10秒，16:9。\n0-2秒：重甲战士与5.5 米魔兽相距十米。\n2-7秒：双刃死死咬合僵持不动。\n7-10秒：镜头减速停在对峙。\n不要字幕，不要背景音乐。")
+    te10, tn10 = "\n".join(e10), "\n".join(n10)
+    for want in ("长时双人武器咬合/对称对冲硬阻断", "结尾减速停在对峙硬阻断"):
+        if want not in te10:
+            print("验错自检失败，裸时间戳稿硬阻断放水：", want)
+            return False
+    if "抽象米数距离" not in tn10 or "5.5 米" not in tn10:
+        print("验错自检失败，带小数/空格的抽象米数（5.5 米）没查到")
+        return False
+    e11, _ = check("15秒，16:9。黑甲战士扑向巨兽，双刃死死咬合僵持不动，最后镜头缓拉停在双人对峙。不要字幕，不要背景音乐。")
+    if len(e11) < 2:
+        print("验错自检失败，无时间戳散文裸稿硬阻断放水：", e11)
+        return False
+    # 防过度约束（错65）：前戏铺垫＋三色冲击帧＋0.8s慢镜收刀定格应零报错通过
+    e12, _ = check("```\n8秒，16:9。\n0-2秒：暴雨夜，林川缓步踏入废弃船厂，手按刀柄，低沉起势。\n2-5秒：贴地低机位甩跟，他单手拔刀错身劈斩，刀锋破甲瞬闪三色冲击帧。\n5-8秒：敌刃断飞砸墙，0.8秒慢镜收刀入鞘，刀柄落定，雨水沿刃尖滴落。\n不要字幕，不要背景音乐。\n```")
+    if e12:
+        print("验错自检失败，合规高燃稿（前戏+三色冲击帧+慢镜收刀）被过度误报：", e12)
+        return False
     return True
 
 
