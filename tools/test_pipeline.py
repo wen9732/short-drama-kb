@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
-"""一键全链路自动体检脚本（v4.6）：覆盖子机器人治理与工位 DAG 零成环、全 8 大赛道与核心 Skill 100% 覆盖、
-全 8 预设 CLI 毫秒级延迟与定点切片实跑、恶意坏稿防放水×错65防过度约束双盲对抗、全工位上下文载荷预算与核心工具自检。
+"""一键全链路自动体检脚本（v4.7）：覆盖子机器人治理与工位 DAG 零成环、全 9 大赛道与核心 Skill 100% 覆盖、
+全 9 预设 CLI 毫秒级延迟与定点切片实跑、恶意坏稿防放水×错65防过度约束双盲对抗、全工位上下文载荷预算与核心工具自检。
 
 用法：
   python tools/test_pipeline.py
@@ -374,8 +374,8 @@ def main():
     t_all = time.perf_counter()
     suites = [
         ("1. 子机器人治理、旧死锁清零与工位 DAG 零成环", suite_subagent_and_dag),
-        ("2. 六大 Skill 100% 覆盖、首页压舱石与全 8 赛道闭环", suite_coverage),
-        ("3. 全 8 预设 CLI 毫秒延迟与定点切片实跑", suite_cli_and_slices),
+        ("2. 六大 Skill 100% 覆盖、首页压舱石与全 9 赛道闭环", suite_coverage),
+        ("3. 全 9 预设 CLI 毫秒延迟与定点切片实跑", suite_cli_and_slices),
         ("4. 恶意坏稿防放水 × 错65 防过度约束双盲对抗", suite_adversarial_combat),
         ("5. 全工位上下文载荷预算监测", suite_context_budget),
         ("6. 核心工具内置自检", suite_core_selftests),
