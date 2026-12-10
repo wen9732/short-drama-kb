@@ -241,9 +241,9 @@ PRESETS = {
         "extra_audit": ".claude/skills/fight-combat/references/打斗审核.md",
     },
     "cinema": {
-        "aliases": ("cinema", "电影感", "写实电影", "冷峻", "留白", "余韵", "纪实失稳", "压迫感", "不靠哭戏", "四拍合一", "情绪卡点", "情绪节奏", "节奏感", "卡点", "反流水账"),
+        "aliases": ("cinema", "电影感", "写实电影", "冷峻", "留白", "余韵", "纪实失稳", "压迫感", "不靠哭戏", "四拍合一", "情绪卡点", "情绪节奏", "节奏感", "卡点", "反流水账", "四层控光", "单源真光", "fov", "视场角"),
         "title": "写实电影感张力 × 四拍合一情绪节奏卡点（双分支按需增强 · 隔离打斗）",
-        "track": "视频/剧作按需表现力增强线（cam-shot + perf-restrained + script-shanyin 电影张力，无数字堆砌）",
+        "track": "视频/剧作按需表现力增强线（cam-shot + perf-restrained + script-shanyin 电影张力，按需可配合 FOV/四层控光/物理量化锚点）",
         "case_indexes": [
             "范例/真人情绪表演/索引.md",
             "范例/TVC/索引.md",
