@@ -19,7 +19,6 @@ tools: read_file, run_command
    - **角色与环境资产标准**：人设优先「左 1/3 性格正脸特写 + 右 2/3 无头全身三视图」；双人/多武器先立同地平线「身高与兵器比例对比图」；宏大环境资产优先 **16:9 四宫格无缝多视角设定图**（远/中/低仰/残骸细节，**严禁在天空中央放丑陋黑球/红日/浮空图标贴纸**）；
    - **向主控输出《@图片N 外科剥离合同》**：明确列出每张参考图在视频槽位中“**只提取什么 + 严禁带入什么**”（如三视图只提取角色外观与服饰、严禁带入白底/棚拍均光/标注字/尺寸线；四宫格环境图只提取材质/地貌/风暴色调、严禁带入分格黑线）。
 
-### 分支 2｜独立音频配乐轨（`audio-seed`）
-1. 运行 `python tools/search_kb.py --preset audio "<需求关键词>"`；
-2. 只读 `.claude/skills/audio-seed/SKILL.md`、`音效武器库映射与配乐编排库.md` 与单向链接的 `.claude/skills/cam-transitions/references/情绪音效与声音桥设计库.md`；**彻底隔离视频/图片规则，严禁运行 `tools/check_errors.py`**；
-3. 严格输出 Doubao-Seed-Audio 1.0 两段式净版（顶部 `<角色> 是……，嗓音……` 音色档案空两行 + 正文纯自然中文连续声景：器乐 pad/主奏/动态停顿 + 量词拟音 + `“中文双引号台词”`；零 `{}`、零 `[音效]`、零 `@图N`、零时间戳、零裸英文 `BRAAM`、零 `不要背景音乐`）。
+### 分支 2｜独立音频配乐轨（`audio-seed` 1.0 / `audio-seed15` 1.5 互斥二选一）
+1. **Seed-Audio 1.0（旧版纯文生音）：** 运行 `python tools/search_kb.py --preset audio "<需求关键词>"`，只读 `.claude/skills/audio-seed/SKILL.md`、`音效武器库映射与配乐编排库.md` 与单向链接的 `.claude/skills/cam-transitions/references/情绪音效与声音桥设计库.md`；严禁运行 `tools/check_errors.py`；输出两段式无时间戳净版。
+2. **Seed-Audio 1.5（全模态配音 / 视频重配音 / 音频分轨 / 视频翻配）：** 运行 `python tools/search_kb.py --preset audio15 "<需求关键词>"`，只读 `.claude/skills/audio-seed15/` 与单向链接的 `情绪音效与声音桥设计库.md`；超过 30 秒必用五段式时间轴与全局段 `[0.0s:总时长]`，严禁写 `@视频`，交付前必跑 `python tools/check_audio15.py <草稿>`，严禁运行视频 `tools/check_errors.py`。

@@ -179,6 +179,20 @@ PRESETS = {
         "bug_ids": ["错63"],
         "extra_audit": None,
     },
+    "audio15": {
+        "aliases": ("audio15", "seedaudio1.5", "seed-audio-1.5", "音效1.5", "视频重配音", "音频分轨", "视频翻配"),
+        "title": "Doubao-Seed-Audio 1.5 独立全模态音频赛道（三轨隔离 · 1.5 专精）",
+        "track": "独立音频1.5线（audio-seed15，跑 tools/check_audio15.py，严禁跑 check_errors.py）",
+        "case_indexes": [],
+        "skill_refs": [
+            ".claude/skills/audio-seed15/SKILL.md",
+            ".claude/skills/audio-seed15/references/全模态用法与API迁移规格.md",
+            ".claude/skills/audio-seed15/references/时间轴技法与完整项目案例集.md",
+            ".claude/skills/cam-transitions/references/情绪音效与声音桥设计库.md",
+        ],
+        "bug_ids": ["错63"],
+        "extra_audit": None,
+    },
 }
 
 
