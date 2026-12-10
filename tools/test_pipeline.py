@@ -229,6 +229,7 @@ def suite_cli_and_slices():
         ("preset anime", ["tools/search_kb.py", "--preset", "anime", "拟人动物 毛毡 定格 混媒"], 800, 9000, "exec-cg-animation/SKILL.md"),
         ("preset image", ["tools/search_kb.py", "--preset", "image", "三视图 四宫格 影调 伪透视"], 400, 9000, "电影感生图流派与分模型模板.md"),
         ("preset audio", ["tools/search_kb.py", "--preset", "audio", "配乐 音效 音色 声音桥"], 300, 9000, "音效武器库映射与配乐编排库.md"),
+        ("preset cinema", ["tools/search_kb.py", "--preset", "cinema", "四拍合一 变焦推进 电影感 留白 玻璃倒影"], 600, 9000, "情绪节奏卡点与反平淡接口.md"),
         ("slice A07", ["tools/search_kb.py", "--slice", "范例/动作-打斗/07_长枪战异魔_高密物理力学与截停掷枪CG.md", "--item", "1"], 400, 3500, "定点切片"),
         ("slice 500式纳米系", ["tools/search_kb.py", "--slice", ".claude/skills/fight-combat/references/国漫七系特效视觉内核库.md", "--item", "纳米系"], 1500, 3500, "311. 微尘群"),
     ]
