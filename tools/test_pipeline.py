@@ -98,7 +98,7 @@ def suite_subagent_and_dag():
 
     # 工位 DAG 成环检查 + 旧 v4.0 死门锁清零 + 7 大创作工位接口齐备
     stations = sorted(glob.glob(os.path.join(ROOT, "工位", "*.md")))
-    active_stations = {"动作导演.md", "视频反推.md", "导演.md", "情绪导演.md", "动画导演.md", "美学图像.md", "音效配乐.md"}
+    active_stations = {"动作导演.md", "视频反推.md", "导演.md", "情绪导演.md", "动画导演.md", "美学图像.md", "音效配乐1.5.md"}
     graph = {}
     for sf in stations:
         s_rel = os.path.relpath(sf, ROOT).replace("\\", "/")
@@ -202,7 +202,7 @@ def suite_coverage():
 
     # 启动路由与全 8 预设校验
     boot_txt = read_text("启动.md")
-    for st in ("工位/动作导演.md", "工位/视频反推.md", "工位/导演.md", "工位/情绪导演.md", "工位/动画导演.md", "工位/美学图像.md", "工位/音效配乐.md"):
+    for st in ("工位/动作导演.md", "工位/视频反推.md", "工位/导演.md", "工位/情绪导演.md", "工位/动画导演.md", "工位/美学图像.md", "工位/音效配乐1.5.md"):
         if st not in boot_txt:
             errs.append(f"启动.md 未挂载入口：{st}")
     if len(search_kb.PRESETS) < 8:
@@ -343,7 +343,7 @@ def suite_context_budget():
         ("情绪导演", "工位/情绪导演.md"),
         ("动画导演", "工位/动画导演.md"),
         ("美学图像", "工位/美学图像.md"),
-        ("音效配乐", "工位/音效配乐.md"),
+        ("音效配乐1.5", "工位/音效配乐1.5.md"),
     ]
     parts = []
     for label, rel in monitored:

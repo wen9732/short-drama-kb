@@ -187,12 +187,14 @@ PRESETS = {
         "extra_audit": None,
     },
     "audio": {
-        "aliases": ("audio", "音效", "配乐", "音频", "声音", "seed-audio", "提示词转音效"),
-        "title": "Doubao-Seed-Audio 1.0 独立音频配乐赛道（三轨隔离 · 仅音频）",
-        "track": "独立音频线（audio-seed，严禁混入视频/图片规则与 check_errors.py）",
+        "aliases": ("audio", "audio15", "seedaudio1.5", "seed-audio-1.5", "音效", "音效1.5", "配乐", "音频", "声音", "seed-audio", "提示词转音效", "视频重配音", "音频分轨", "视频翻配"),
+        "title": "Doubao-Seed-Audio 1.5 独立全模态音频赛道（三轨隔离 · 仅音频）",
+        "track": "独立音频 1.5 线（audio-seed15，跑 tools/check_audio15.py，严禁混入视频/图片规则与 check_errors.py）",
         "case_indexes": [],
         "skill_refs": [
-            ".claude/skills/audio-seed/SKILL.md",
+            ".claude/skills/audio-seed15/SKILL.md",
+            ".claude/skills/audio-seed15/references/全模态用法与API迁移规格.md",
+            ".claude/skills/audio-seed15/references/时间轴技法与完整项目案例集.md",
             ".claude/skills/audio-seed/references/音效武器库映射与配乐编排库.md",
             ".claude/skills/cam-transitions/references/情绪音效与声音桥设计库.md",
         ],
@@ -585,7 +587,7 @@ def main():
     ap = argparse.ArgumentParser(description="short-drama-kb v4.5 统一轻量检索与定点切片工具")
     ap.add_argument("query", nargs="*", help="检索关键词（空格分隔）")
     ap.add_argument("--mode", choices=("all", "cases", "skills", "bugs", "visual"), default="all", help="检索范围")
-    ap.add_argument("--preset", help="赛道预设：fight/打斗、reverse/反推、emotion/情绪、tvc/广告、anime/动画、drama/短剧、image/生图、audio/音效")
+    ap.add_argument("--preset", help="赛道预设：fight/打斗、reverse/反推、emotion/情绪、tvc/广告、anime/动画、drama/短剧、image/生图、audio/音效、audio15/音效1.5")
     ap.add_argument("--slice", dest="slice_path", help="定点切片的目标文件相对路径")
     ap.add_argument("--item", help="与 --slice 配合：条号(如 1)、错误号(如 错64)或小节关键词；省略则列出目录")
     ap.add_argument("--max-chars", type=int, default=2600, help="切片输出最大字符数（默认 2600）")
