@@ -46,7 +46,7 @@ VISUAL_INDEX = os.path.join(ROOT, "原始素材", "art-image", "索引.md")
 # 赛道预设配置：输入题材直接映射对应案例索引、核心技法卡与必查 Bug 范围（严守三轨隔离）
 PRESETS = {
     "fight": {
-        "aliases": ("fight", "打斗", "动作", "战斗", "cg打斗", "追逐", "斗法", "御剑", "巨物", "无双", "割草", "国漫", "水墨", "纳米", "丝线", "气场", "闪帧", "冲击帧", "三色冲击帧", "硬切", "雾山", "符文", "文雅", "宗师"),
+        "aliases": ("fight", "打斗", "动作", "战斗", "cg打斗", "追逐", "斗法", "御剑", "巨物", "无双", "割草", "国漫", "水墨", "纳米", "丝线", "气场", "闪帧", "冲击帧", "三色冲击帧", "硬切", "雾山", "符文", "文雅", "宗师", "技能轨迹", "轨迹", "追逐割草", "绝杀", "绝杀闭环", "朴实档", "奇观档", "蹬空爆步", "零过渡", "残骸"),
         "title": "打斗 / 3A动作 / 无双割草 / 雾山硬切 / 国漫奇观 / 巨物赛道",
         "track": "视频执行线（exec-seedance25 + fight-combat）",
         "case_indexes": [
@@ -71,18 +71,20 @@ PRESETS = {
             ".claude/skills/fight-combat/references/角色设定与身体动力学.md",
             ".claude/skills/fight-combat/references/裂变法.md",
             ".claude/skills/cam-shot/references/空间与调度.md",
+            ".claude/skills/cam-shot/references/叙事运镜机制.md",
             ".claude/skills/cam-shot/references/实战运镜指令与裂变库.md",
             ".claude/skills/cam-shot/references/非真人与顶级CG全局视觉定调库.md",
+            ".claude/skills/cam-transitions/references/导演实战转场进阶句式库.md",
             ".claude/skills/cam-transitions/references/情绪音效与声音桥设计库.md",
         ],
         "bug_ids": [
-            "错65", "错64", "错33", "错30", "错29", "错31", "错32", "错34",
+            "错66", "错65", "错64", "错33", "错30", "错29", "错31", "错32", "错34",
             "错44", "错45", "错46", "错47", "错53", "错54", "错55", "错56",
         ],
         "extra_audit": ".claude/skills/fight-combat/references/打斗审核.md",
     },
     "emotion": {
-        "aliases": ("emotion", "情绪", "情感", "哭戏", "分手", "对峙", "克制", "爆发", "真人情绪"),
+        "aliases": ("emotion", "情绪", "情感", "哭戏", "分手", "对峙", "克制", "爆发", "真人情绪", "短剧视感", "强视感", "权力对峙", "侧45度", "反规则", "群像", "空间限位"),
         "title": "真人情绪表演 / 剧情对峙赛道",
         "track": "视频执行线（exec-seedance25 + perf-restrained/explosive）",
         "case_indexes": [
@@ -93,11 +95,16 @@ PRESETS = {
             ".claude/skills/perf-restrained/SKILL.md",
             ".claude/skills/perf-explosive/SKILL.md",
             ".claude/skills/genre-korean-noir/SKILL.md",
+            ".claude/skills/cam-director/references/导演库总表.md",
+            ".claude/skills/cam-shot/SKILL.md",
             ".claude/skills/cam-shot/references/情绪节奏卡点与反平淡接口.md",
             ".claude/skills/cam-shot/references/情境化全局影调与器材美学库.md",
+            ".claude/skills/cam-shot/references/空间与调度.md",
             ".claude/skills/cam-shot/references/镜头配方.md",
             ".claude/skills/cam-shot/references/叙事运镜机制.md",
             ".claude/skills/cam-shot/references/摄影机状态与连贯.md",
+            ".claude/skills/cam-transitions/references/转场全集.md",
+            ".claude/skills/cam-transitions/references/导演实战转场进阶句式库.md",
             ".claude/skills/cam-transitions/references/情绪音效与声音桥设计库.md",
             ".claude/skills/exec-seedance25/references/常规标杆补充示范集.md",
             ".claude/skills/exec-seedance25/references/经典标杆修订示范集.md",
@@ -118,11 +125,16 @@ PRESETS = {
         ],
         "skill_refs": [
             ".claude/skills/exec-seedance25/references/分镜式写法.md",
+            ".claude/skills/cam-director/references/导演库总表.md",
+            ".claude/skills/cam-shot/SKILL.md",
             ".claude/skills/cam-shot/references/情境化全局影调与器材美学库.md",
+            ".claude/skills/cam-shot/references/空间与调度.md",
             ".claude/skills/cam-shot/references/镜头配方.md",
             ".claude/skills/cam-shot/references/叙事运镜机制.md",
             ".claude/skills/cam-shot/references/实战运镜指令与裂变库.md",
             ".claude/skills/cam-transitions/references/切点速查.md",
+            ".claude/skills/cam-transitions/references/转场全集.md",
+            ".claude/skills/cam-transitions/references/导演实战转场进阶句式库.md",
             ".claude/skills/cam-transitions/references/情绪音效与声音桥设计库.md",
         ],
         "bug_ids": ["错65", "错20", "错37", "错42", "错57", "错58", "错59", "错60", "错61", "错62", "错63"],
@@ -147,7 +159,7 @@ PRESETS = {
         "extra_audit": ".claude/skills/exec-cg-animation/references/动漫短剧常见Bug推导与防翻车手册.md",
     },
     "drama": {
-        "aliases": ("drama", "短剧", "连载", "科幻", "悬疑", "国风", "修仙", "怪兽", "末日"),
+        "aliases": ("drama", "短剧", "连载", "科幻", "悬疑", "国风", "修仙", "怪兽", "末日", "短剧视感", "强视感", "激进机位", "侧45度", "空间限位", "群像", "反规则", "软化预算", "手持", "转场", "转场裂变", "遮挡换人", "换装转场", "旋转跨年代", "微观跳实景", "防融化", "eyetrace", "构图裂变", "运镜裂变", "视差", "短边窒息", "镜内重构", "防漂移"),
         "title": "连载短剧 / 科幻悬疑 / 国风修仙赛道",
         "track": "视频执行线（exec-seedance25）",
         "case_indexes": [
@@ -162,13 +174,18 @@ PRESETS = {
             ".claude/skills/exec-seedance25/references/经典标杆修订示范集.md",
             ".claude/skills/exec-seedance25/references/导演语法.md",
             ".claude/skills/cam-director/references/导演库总表.md",
+            ".claude/skills/cam-shot/SKILL.md",
             ".claude/skills/cam-shot/references/情绪节奏卡点与反平淡接口.md",
             ".claude/skills/cam-shot/references/空间与调度.md",
+            ".claude/skills/cam-shot/references/镜头配方.md",
             ".claude/skills/cam-shot/references/叙事运镜机制.md",
+            ".claude/skills/cam-shot/references/实战运镜指令与裂变库.md",
             ".claude/skills/cam-shot/references/摄影机状态与连贯.md",
             ".claude/skills/cam-shot/references/情境化全局影调与器材美学库.md",
             ".claude/skills/cam-transitions/SKILL.md",
             ".claude/skills/cam-transitions/references/切点速查.md",
+            ".claude/skills/cam-transitions/references/转场全集.md",
+            ".claude/skills/cam-transitions/references/导演实战转场进阶句式库.md",
             ".claude/skills/cam-transitions/references/情绪音效与声音桥设计库.md",
         ],
         "bug_ids": ["错65", "错15", "错20", "错24", "错27", "错39", "错43", "错45", "错57", "错60", "错63"],
@@ -198,6 +215,7 @@ PRESETS = {
             ".claude/skills/audio-seed15/SKILL.md",
             ".claude/skills/audio-seed15/references/全模态用法与API迁移规格.md",
             ".claude/skills/audio-seed15/references/时间轴技法与完整项目案例集.md",
+            ".claude/skills/audio-seed15/references/HTML动画与混剪配音成片工作流.md",
             ".claude/skills/audio-seed/references/音效武器库映射与配乐编排库.md",
             ".claude/skills/cam-transitions/references/情绪音效与声音桥设计库.md",
         ],
@@ -230,6 +248,7 @@ PRESETS = {
             ".claude/skills/cam-shot/references/空间与调度.md",
             ".claude/skills/cam-shot/references/镜头配方.md",
             ".claude/skills/cam-shot/references/实战运镜指令与裂变库.md",
+            ".claude/skills/cam-transitions/references/导演实战转场进阶句式库.md",
             ".claude/skills/cam-transitions/references/情绪音效与声音桥设计库.md",
             ".claude/skills/perf-restrained/SKILL.md",
             ".claude/skills/perf-explosive/SKILL.md",
@@ -241,14 +260,17 @@ PRESETS = {
         "extra_audit": ".claude/skills/fight-combat/references/打斗审核.md",
     },
     "cinema": {
-        "aliases": ("cinema", "电影感", "写实电影", "冷峻", "留白", "余韵", "纪实失稳", "压迫感", "不靠哭戏", "四拍合一", "情绪卡点", "情绪节奏", "节奏感", "卡点", "反流水账", "四层控光", "单源真光", "fov", "视场角"),
-        "title": "写实电影感张力 × 四拍合一情绪节奏卡点（双分支按需增强 · 隔离打斗）",
-        "track": "视频/剧作按需表现力增强线（cam-shot + perf-restrained + script-shanyin 电影张力，按需可配合 FOV/四层控光/物理量化锚点）",
+        "aliases": ("cinema", "电影感", "写实电影", "冷峻", "留白", "余韵", "纪实失稳", "压迫感", "不靠哭戏", "四拍合一", "情绪卡点", "情绪节奏", "节奏感", "卡点", "反流水账", "四层控光", "单源真光", "fov", "视场角", "短剧视感", "强视感", "激进机位", "侧45度", "空间限位", "群像", "反规则", "软化预算", "反万能雾", "手持分级", "转场裂变", "默奇", "eyetrace", "防融化", "构图裂变", "运镜裂变", "视差", "短边窒息", "镜内重构", "速度曲线", "防漂移"),
+        "title": "写实电影感张力 × 四拍合一情绪节奏卡点 × 短剧强视感按需分支（隔离打斗）",
+        "track": "视频/剧作按需表现力增强线（cam-shot + perf-restrained + script-shanyin 电影张力，按需可配合 FOV/四层控光/物理量化锚点/短剧强视感）",
         "case_indexes": [
             "范例/真人情绪表演/索引.md",
             "范例/TVC/索引.md",
         ],
         "skill_refs": [
+            ".claude/skills/cam-director/references/导演库总表.md",
+            ".claude/skills/cam-director/references/导演思维.md",
+            ".claude/skills/cam-shot/SKILL.md",
             ".claude/skills/cam-shot/references/情绪节奏卡点与反平淡接口.md",
             ".claude/skills/script-shanyin/references/genre-wonder-emotion-craft.md",
             ".claude/skills/perf-restrained/SKILL.md",
@@ -257,8 +279,28 @@ PRESETS = {
             ".claude/skills/cam-shot/references/摄影机状态与连贯.md",
             ".claude/skills/cam-shot/references/情境化全局影调与器材美学库.md",
             ".claude/skills/cam-shot/references/空间与调度.md",
+            ".claude/skills/cam-transitions/references/转场全集.md",
+            ".claude/skills/cam-transitions/references/导演实战转场进阶句式库.md",
         ],
         "bug_ids": ["错65", "错46", "错52", "错49", "错57", "错62"],
+        "extra_audit": None,
+    },
+    "script": {
+        "aliases": ("script", "编剧", "剧本", "山音", "故事", "大纲", "反转", "悬念", "台词", "喜剧", "恐怖", "电影剧本"),
+        "title": "山音剧本创编 × 20 部电影原剧本解剖索引赛道（轻量路由，不扫 50 万字全文）",
+        "track": "剧本层（工位/编剧.md → script-shanyin；剧本定稿前严禁抢跑切入视频提示词）",
+        "case_indexes": [],
+        "skill_refs": [
+            ".claude/skills/script-shanyin/SKILL.md",
+            ".claude/skills/script-shanyin/references/core/00-foundation.md",
+            ".claude/skills/script-shanyin/references/dialogue-aesthetics.md",
+            ".claude/skills/script-shanyin/references/duanju-retention-hooks.md",
+            ".claude/skills/script-shanyin/references/genre-wonder-emotion-craft.md",
+            ".claude/skills/script-shanyin/references/genre-horror-craft.md",
+            ".claude/skills/script-shanyin/references/genre-scifi-action-craft.md",
+            ".claude/skills/script-shanyin/references/script-master-index.md",
+        ],
+        "bug_ids": ["错01", "错02", "错05", "错06", "错07", "错08", "错14", "错24", "错25"],
         "extra_audit": None,
     },
 }
@@ -563,6 +605,26 @@ def run_preset(preset_name, query, top=8):
             print(f"    正确做法：{fix_short}")
     if cfg["extra_audit"]:
         print(f"  - ★ 赛道专属审核表：`{cfg['extra_audit']}`")
+    if pid in ("fight", "reverse"):
+        print("\n## 4. ★ 轻量 1+1+1 导演选型与动作空间锚点（错66 · 防四不像）")
+        print("  - 写前先列 3 行《战斗空间距离演化表》：① 开场 Z 轴纵深/高低位远距＋冲突先手（禁横版两步站桩）；② 双人变身走单主体交替硬切（禁同框贴脸）；③ 动作与距离强匹配（远距才冲刺）。")
+        print("  - 防四不像减法纪律：仅锁 1 套影调底座（如 CG-07 或写实 D）＋ 1 档特效强度 ＋ 1 种节奏体系，严禁堆砌多套冲突规则。")
+    elif pid in ("drama", "emotion", "tvc", "cinema"):
+        print("\n## 4. ★ 轻量 1+1+1 导演选型锚点（防模糊需求退回平庸 × 防四不像）")
+        print("  - 若用户需求宽泛，由 flash `case-scout` 在隔离上下文做减法：仅选「1 套唯一影调预设（A–H）＋ 1 招最贴题的大师手法/反规则（查导演库总表后单点切 1 条）＋ 1 种节奏定位（四拍合一/短剧强视感 OR 冷峻留白，二选一不打架）」。")
+        print("  - 核对物理空间限位与 3+ 人群像 A/B 双层；唯美人像 TVC 必带逐镜独立【光线重点】（错62）；严禁贪多拼出四不像。")
+    elif pid == "anime":
+        print("\n## 4. ★ 轻量动画导演锚点（物理隔离真人线 × 防四不像）")
+        print("  - 写前锁死唯一美学光谱（A–E 择一，绝不混拼），过净版排版锁（正文零 `@`、整数秒括号），文戏按需挂四拍合一换轨。")
+    elif pid == "image":
+        print("\n## 4. ★ 独立生图锚点（三轨隔离 × 外科剥离合同）")
+        print("  - 风格写首句＋分模型隔离否定词（Nano Banana/GPT-4o 全正向禁写不要）；交付给视频线必附《@图片N 外科剥离合同》禁灰底/立正/分格线。")
+    elif pid == "audio":
+        print("\n## 4. ★ 独立音频 1.5 锚点（三轨隔离 × check_audio15.py）")
+        print("  - 先判 T2A/TA2A/TV2A/分轨/翻配四模式之一，>30s 必用五段式时间轴＋锚定中文语速 2.2–3.5 字/秒，严禁混入视频语法。")
+    elif pid == "script":
+        print("\n## 4. ★ 山音编剧锚点（严守编剧→导演硬闸门）")
+        print("  - 仅按需单点 `--slice` 对应电影原剧本解剖或类型工艺卡，绝不整库吞读；剧本未定稿前严禁抢跑输出视频提示词。")
     return 0
 
 
@@ -575,9 +637,9 @@ def selftest():
             if not os.path.exists(os.path.join(ROOT, rel)):
                 print(f"search_kb 自检失败：预设 {pid} 引用了不存在的文件 {rel}")
                 ok = False
-    # 2. 验证错误库能解析 >= 65 条且命中 错64 / 错65
+    # 2. 验证错误库能解析 >= 66 条且命中 错64 / 错65 / 错66
     bugs = parse_bug_entries()
-    if len(bugs) < 65 or not any(b["id"] == "错65" for b in bugs):
+    if len(bugs) < 66 or not any(b["id"] == "错66" for b in bugs):
         print(f"search_kb 自检失败：错误库解析异常（仅解析到 {len(bugs)} 条）")
         ok = False
     # 3. 验证打斗检索能命中 A10/A07 和 错33/错64
@@ -603,6 +665,15 @@ def selftest():
     if not sl_res or not sl_res[2] or len(sl_res[2]) < 500:
         got_len = len(sl_res[2]) if sl_res and sl_res[2] else 0
         print(f"search_kb 自检失败：500式「纳米系」层级切片异常（仅 {got_len} 字）")
+        ok = False
+    # 6. 验证 v4.8 新机制检索链路命中（短剧强视感按需分支 + 八类空间技能轨迹）
+    v48_cam = search_skills(["短剧强视感", "空间限位"], candidates=PRESETS["cinema"]["skill_refs"], top=5)
+    if not any("情绪节奏卡点与反平淡接口.md" in rp for _, rp, _, _ in v48_cam):
+        print("search_kb 自检失败：cinema 预设未能命中 v4.8「短剧强视感」")
+        ok = False
+    v48_fgt = search_skills(["空间技能轨迹", "追逐割草"], candidates=PRESETS["fight"]["skill_refs"], top=5)
+    if not any("受力破坏与特效.md" in rp for _, rp, _, _ in v48_fgt):
+        print("search_kb 自检失败：fight 预设未能命中 v4.8「空间技能轨迹」")
         ok = False
     return ok
 

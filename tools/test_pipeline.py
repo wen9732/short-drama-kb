@@ -160,7 +160,7 @@ def suite_coverage():
     info = []
 
     # 核心 Skill 的 SKILL.md 100% 覆盖各自的 references/
-    full_cov_skills = ("fight-combat", "exec-seedance25", "cam-shot", "exec-cg-animation", "art-image", "audio-seed")
+    full_cov_skills = ("fight-combat", "exec-seedance25", "cam-shot", "cam-transitions", "exec-cg-animation", "art-image", "audio-seed")
     cov_summary = []
     for sk in full_cov_skills:
         ref_dir = os.path.join(ROOT, ".claude", "skills", sk, "references")
@@ -172,10 +172,11 @@ def suite_coverage():
         cov_summary.append(f"{sk} {len(refs)-len(miss)}/{len(refs)}")
     info.append("核心 Skill 100% 覆盖：" + "｜".join(cov_summary))
 
-    # 5 张主卡首页实战压舱石校验
+    # 6 张主卡首页实战压舱石校验（v4.8 补齐 cam-shot 压舱石）
     ballast_skills = (
         ".claude/skills/fight-combat/SKILL.md",
         ".claude/skills/exec-seedance25/SKILL.md",
+        ".claude/skills/cam-shot/SKILL.md",
         ".claude/skills/perf-restrained/SKILL.md",
         ".claude/skills/perf-explosive/SKILL.md",
         ".claude/skills/exec-cg-animation/SKILL.md",
@@ -183,7 +184,7 @@ def suite_coverage():
     for bp in ballast_skills:
         if "压舱石" not in read_text(bp):
             errs.append(f"{bp} 缺少首页《实战压舱石》")
-    info.append(f"首页实战压舱石就绪（{len(ballast_skills)}/5 张主卡全覆盖）")
+    info.append(f"首页实战压舱石就绪（{len(ballast_skills)}/6 张主卡全覆盖）")
 
     # 动作导演 13/13 四端闭环校验
     fight_refs = sorted(
@@ -223,13 +224,15 @@ def suite_cli_and_slices():
     cases = [
         ("preset fight", ["tools/search_kb.py", "--preset", "fight", "巨物 重甲 近战 拆招 受力"], 800, 9000, "3A动作导演实战操控手册.md"),
         ("preset reverse", ["tools/search_kb.py", "--preset", "reverse", "拉片 1:1 复刻 站桩 滑步"], 800, 9000, "视频反推与二次重锻工作流.md"),
-        ("preset drama", ["tools/search_kb.py", "--preset", "drama", "短剧 科幻 悬疑 分镜 转场"], 800, 9000, "剧本转分镜通用路线.md"),
+        ("preset drama", ["tools/search_kb.py", "--preset", "drama", "短剧 转场 遮挡换人 行走换装 旋转跨年代"], 800, 9000, "导演实战转场进阶句式库.md"),
         ("preset emotion", ["tools/search_kb.py", "--preset", "emotion", "克制 哭戏 分手 对峙 留白"], 800, 9000, "perf-restrained/SKILL.md"),
         ("preset tvc", ["tools/search_kb.py", "--preset", "tvc", "广告 唯美 质感 运镜"], 800, 9000, "分镜式写法.md"),
         ("preset anime", ["tools/search_kb.py", "--preset", "anime", "拟人动物 毛毡 定格 混媒"], 800, 9000, "exec-cg-animation/SKILL.md"),
         ("preset image", ["tools/search_kb.py", "--preset", "image", "三视图 四宫格 影调 伪透视"], 400, 9000, "电影感生图流派与分模型模板.md"),
         ("preset audio", ["tools/search_kb.py", "--preset", "audio", "配乐 音效 音色 声音桥"], 300, 9000, "音效武器库映射与配乐编排库.md"),
-        ("preset cinema", ["tools/search_kb.py", "--preset", "cinema", "四拍合一 变焦推进 电影感 留白 玻璃倒影"], 600, 9000, "情绪节奏卡点与反平淡接口.md"),
+        ("preset cinema", ["tools/search_kb.py", "--preset", "cinema", "四拍合一 变焦推进 短剧强视感 空间限位 反规则"], 600, 9000, "情绪节奏卡点与反平淡接口.md"),
+        ("preset script", ["tools/search_kb.py", "--preset", "script", "悬念 反转 台词 电影剧本"], 500, 9000, "script-master-index.md"),
+        ("preset fight v4.8", ["tools/search_kb.py", "--preset", "fight", "技能轨迹 追逐割草 绝杀 朴实档 蹬空爆步"], 800, 9000, "受力破坏与特效.md"),
         ("slice A07", ["tools/search_kb.py", "--slice", "范例/动作-打斗/07_长枪战异魔_高密物理力学与截停掷枪CG.md", "--item", "1"], 400, 3500, "定点切片"),
         ("slice 500式纳米系", ["tools/search_kb.py", "--slice", ".claude/skills/fight-combat/references/国漫七系特效视觉内核库.md", "--item", "纳米系"], 1500, 3500, "311. 微尘群"),
     ]
