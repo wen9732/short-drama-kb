@@ -1,15 +1,15 @@
-# 独立工具包｜Blender 5.2 白模预演 × 本地导演可视化工作台（六阶段全封装 · 零月费平替 Higgsfield）
+# 独立工具包｜预演系统 V1.0 · 导演工作台 × Blender 5.2 开源白模预演（零月费平替 Higgsfield）
 
-> **隔离定位：** 本目录归档独立支线 `工位/白模预演.md` 的全部本地工程源码与实战母版模板（零 API Key、零大体积视频二进制、100% 纯代码跨机可复原），与日常纯文生/静图 S+ 导演主线严格隔离。
+> **隔离定位：** 本目录归档独立支线 `工位/白模预演.md` 与「预演系统 V1.0 · 导演工作台」的全部本地工程源码与实战母版模板（零 API Key、零大体积视频二进制、100% 纯代码跨机可复原），与日常纯文生/静图 S+ 导演主线物理隔离，同时通过实时 API 真链直连 `short-drama-kb` 主库工具与原卡（绝不吃灰）。
 
 ## 目录清单
 
 | 文件 / 路径 | 用途 | 恢复/部署目标位置 |
 |---|---|---|
 | `blender_addon/open_previs_studio/` | 开源 Blender 5.2 扩展插件 `Open-Previs Studio v1.1.0`（三面定向色人偶、双层波手持、机械臂 6 拍死停、BLACK GAP 黑屏留白、一键 1080p 24fps Playblast、Updream CLI 联动） | 复制至 `%APPDATA%\Blender Foundation\Blender\5.2\extensions\user_default\open_previs_studio\` 并在偏好设置启用 |
-| `local_workbench/server.py` + `index.html` | 本地导演可视化工作台 **v3.0**（纯 Python 标准库零依赖，电影 DIT 调色台美学、B 站 CDN 图片代理防 403、Updream 平台图/视频资产库可视化绑定 `@视频1` + `@图片1–4`、真跑知识库三联质检、扣费前强制二次确认弹窗） | 复制至 `C:\Users\Administrator\Videos\OpenPrevis\workbench\`，运行 `python server.py` 访问 `http://127.0.0.1:8787` |
+| `local_workbench/server.py` + `index.html` | **「预演系统 V1.0 · 导演工作台」**（纯 Python 标准库零依赖）：① **3D 白模 / 2D 平面站位图拖拽画板（P0-3）双模切换**；② **五流派物理隔离单选锁**（港片武侠 / 3A 史诗 v16 / 写实截拳道 / 写实咏春 / V2V 二次多机位重拍）；③ **真链直连主库**：直跑 `check_director_grade.py --mode full/melee/recov`、毫秒直检 `search_kb.py`、实时磁盘直读 6 张主库原卡、资产工坊直连《丑狐》引擎 6（C1–C4 色板＋双态反差）；④ `v1.4/v1.5` 反向词清洗与非常规招式三锚助手；⑤ B 站 CDN 防 403 代理 ＋ Updream 云端资产库绑定 ＋ 扣费前强制二次确认硬锁 | 复制至 `C:\Users\Administrator\Videos\OpenPrevis\workbench\`，运行 `python server.py` 访问 `http://127.0.0.1:8787` |
 | `启动本地导演工作台.bat` | Windows 一键双击启动工作台脚本 | 放置于 `C:\Users\Administrator\Videos\OpenPrevis\` 或桌面快捷方式 |
-| `实战母版示例_中国雨夜长廊30s武侠1v6/` | 经 `asset-director` + `bug-auditor` + 动作导演终审通过的 30 秒武侠 1v6 全套模板（Blender 5.2 生成脚本 + 4 槽资产词 + 0 错 0 提醒主提示词） | 直接对照复用或按需裂变新题材 |
+| `实战母版示例_中国雨夜长廊30s武侠1v6/` | 实测验证通过的 30 秒武侠 1v6 全套模板（Blender 5.2 脚本 + 4 槽资产词 + **v2 港片武侠 S+ 97/100 终极母版 `wuxia_30s_master_prompt_v2_hk_wuxia.txt`**，含首句双电影对标、单顶斗笠锁与 65° 斜俯拍≥一剑间距防融合补丁） | 直接对照复用或按需裂变新题材 |
 
 ## 完整六阶段工业执行流（从创意到成片）
 

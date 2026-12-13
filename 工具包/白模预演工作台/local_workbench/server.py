@@ -96,7 +96,8 @@ def detect_gpu() -> str:
 
 def load_preset_bundle() -> dict:
     wuxia_dir = MEDIA_ROOT / "wuxia_30s"
-    prompt_path = wuxia_dir / "wuxia_30s_master_prompt.txt"
+    prompt_v2 = wuxia_dir / "wuxia_30s_master_prompt_v2.txt"
+    prompt_path = prompt_v2 if prompt_v2.exists() else (wuxia_dir / "wuxia_30s_master_prompt.txt")
     assets_path = wuxia_dir / "wuxia_30s_asset_prompts.json"
     mp4_path = wuxia_dir / "wuxia_corridor_30s_1080p_24fps.mp4"
     blend_path = wuxia_dir / "wuxia_corridor_30s_onetake.blend"
@@ -113,7 +114,6 @@ def load_preset_bundle() -> dict:
         except Exception:
             pass
 
-    # Also list all local MP4 / PNG / JPG assets under MEDIA_ROOT for quick selection
     local_videos = []
     local_images = []
     if MEDIA_ROOT.exists():
@@ -128,8 +128,9 @@ def load_preset_bundle() -> dict:
                 local_images.append({"name": f.name, "rel": rel, "path": str(f), "url": f"/media/{rel}"})
 
     return {
-        "title": "中国雨夜朱红长廊 · 玄衣剑客 1v6 白衣刺客一镜到底（30s）",
+        "title": "中国雨夜朱红长廊 · 玄衣剑客 1v6 港片武侠一镜到底（30s）",
         "prompt": prompt_path.read_text(encoding="utf-8") if prompt_path.exists() else "",
+        "prompt_source": prompt_path.name,
         "playblast_exists": mp4_path.exists(),
         "playblast_path": str(mp4_path),
         "playblast_url": "/media/wuxia_30s/wuxia_corridor_30s_1080p_24fps.mp4",
@@ -142,12 +143,190 @@ def load_preset_bundle() -> dict:
     }
 
 
+NEGATIVE_REPLACEMENTS = [
+    (r"(?:严禁|禁止|不要|别|切忌|绝不)\s*高踢", "所有腿法严格控制在腰带以下低线发力"),
+    (r"(?:严禁|禁止|不要|别|切忌)\s*(?:蓄力|后拉蓄力|大幅蓄力)", "出招零后拉，肢体首个可见动作即沿护架原地直线直击目标"),
+    (r"(?:严禁|禁止|不要|别|切忌)\s*(?:看镜头|直视镜头|瞥镜头)", "双眸与躯干正面死锁对手方位"),
+    (r"(?:严禁|禁止|不要|别|切忌)\s*(?:后退|碎步后退|退缩)", "重心前压贴步紧跟，始终占据进攻主轴"),
+    (r"(?:严禁|禁止|不要|别|切忌)\s*站桩", "未交手时保持重心微沉、呼吸起伏与步距微调的临战活态"),
+    (r"\bno high kicks\b", "every kick stays below belt height"),
+    (r"\bzero windup\b", "the first visible motion of a limb IS the strike itself, launched from where the hands rest at guard"),
+    (r"\bno windup\b", "the first visible motion of a limb IS the strike itself"),
+    (r"\bno blocking\b", "intercepts directly into the incoming strike line"),
+    (r"\bwithout retreating\b", "stays glued forward"),
+]
+
+JARGON_TERMS = [
+    ("bai-jong", "窄侧身强侧在前、后脚跟微抬悬空的轻弹性站姿"),
+    ("pak sao", "后手掌心顺势拍按压住对方前臂护手的同时前拳穿击"),
+    ("lop sao", "顺势扣腕向己方腰侧猛拉令其重心前倾撞上迎面击打"),
+    ("jeet tek", "对方刚抬步刹那低线脚外刃直截迎击其前膝"),
+    ("biu jee", "贴身短距指尖并拢沿中线直线贯刺咽喉/眼眶"),
+    ("白桩", "窄侧身强侧在前、双膝微屈、后脚跟微抬的轻弹性起手几何"),
+    ("拍手", "后掌轻拍按压对方护手腕侧同时前手沿中线直穿"),
+    ("拉手", "顺势扣腕向己方腰侧猛拉破坏其平衡"),
+]
+
+UNCONVENTIONAL_MOVES = [
+    ("反手拳", "网球反手抽球 / 反手耳光类比 + 指节背面先触目标 + 头部向侧方猛甩"),
+    ("反手鞭拳", "网球反手抽球类比 + 指节背面戴表侧先砸太阳穴 + 头向侧方猛甩"),
+    ("backfist", "tennis backhand / backhand slap analogy + back of knuckles striking first + head snaps SIDEWAYS"),
+    ("后蹬", "骡子后蹬类比 + 脚跟平面正中撞击腹部 + 对手向后折腰飞出"),
+    ("侧踹", "一脚踹关沉重铁门类比 + 脚外刃/脚跟先行顶中膝/胸 + 沿直线倒滑"),
+]
+
+
+def sanitize_prompt_v14(prompt_text: str, style_track: str = "hk_wuxia") -> dict:
+    cleaned = prompt_text
+    neg_hits = []
+    for pat, repl in NEGATIVE_REPLACEMENTS:
+        matches = list(re.finditer(pat, cleaned, flags=re.IGNORECASE))
+        if matches:
+            for m in matches:
+                neg_hits.append({"found": m.group(0), "replacement": repl})
+            cleaned = re.sub(pat, repl, cleaned, flags=re.IGNORECASE)
+
+    jargon_hits = []
+    low = prompt_text.lower()
+    for term, advice in JARGON_TERMS:
+        if term.lower() in low:
+            jargon_hits.append({"term": term, "advice": advice})
+
+    unconv_hits = []
+    for mv, anchor in UNCONVENTIONAL_MOVES:
+        if mv.lower() in low:
+            unconv_hits.append({"move": mv, "anchor": anchor})
+
+    bloat_warn = None
+    if style_track in ("jkd", "wingchun") and len(prompt_text) > 2600:
+        bloat_warn = f"写实近身格斗（{style_track.upper()}）当前 {len(prompt_text)} 字偏重：按 v2.0 实测回滚教训，写实肉搏 10-15s 建议精炼至 1200-2400 字（每拍 1-2s，避免冗长拆解导致模型丢核心事实）。"
+
+    return {
+        "ok": True,
+        "data": {
+            "style_track": style_track,
+            "original_len": len(prompt_text),
+            "cleaned_len": len(cleaned),
+            "negative_hits": neg_hits,
+            "jargon_hits": jargon_hits,
+            "unconventional_hits": unconv_hits,
+            "bloat_warning": bloat_warn,
+            "cleaned_prompt": cleaned,
+        },
+    }
+
+
+KB_LIVE_CARDS = {
+    "melee_jkd_wc": {
+        "title": "写实近战截拳道与咏春独立插件卡（56份武术库）",
+        "track": "jkd / wingchun",
+        "rel_path": ".claude/skills/fight-combat/references/写实近战截拳道与咏春独立插件卡.md",
+    },
+    "v2v_recov_p03": {
+        "title": "V2V 二次多机位覆盖与 2D 平面站位工程（P0-1 + P0-3）",
+        "track": "recov / 2d",
+        "rel_path": ".claude/skills/exec-seedance25/references/V2V二次多机位覆盖与平面站位工程.md",
+    },
+    "art_engine6": {
+        "title": "质感前置与场景美学自动润色引擎（含《丑狐》双态反差 + C1-C4色板）",
+        "track": "image",
+        "rel_path": ".claude/skills/art-image/references/质感前置与场景美学自动润色引擎.md",
+    },
+    "fight_v16": {
+        "title": "史诗打斗 v16 全量核心引擎（3A / 港片武侠 / 仙侠）",
+        "track": "hk_wuxia / v16_epic",
+        "rel_path": ".claude/skills/fight-combat/references/史诗打斗v16全量核心引擎.md",
+    },
+    "clay_previs": {
+        "title": "Blender 3D 与白模预演调用体系（Adila 8法 + 六阶段闭环）",
+        "track": "3d / clay",
+        "rel_path": ".claude/skills/exec-seedance25/references/Blender3D与白模预演调用体系.md",
+    },
+    "tigran_acting": {
+        "title": "克制表演与 Tigran 五阶活眼调度",
+        "track": "emotion / drama",
+        "rel_path": ".claude/skills/perf-restrained/SKILL.md",
+    },
+}
+
+
+def list_kb_live_cards() -> list[dict]:
+    items = []
+    for cid, meta in KB_LIVE_CARDS.items():
+        fp = KB_ROOT / meta["rel_path"]
+        exists = fp.exists()
+        chars = len(fp.read_text(encoding="utf-8", errors="ignore")) if exists else 0
+        mtime = time.strftime("%m-%d %H:%M", time.localtime(fp.stat().st_mtime)) if exists else ""
+        items.append({
+            "id": cid,
+            "title": meta["title"],
+            "track": meta["track"],
+            "rel_path": meta["rel_path"],
+            "exists": exists,
+            "chars": chars,
+            "mtime": mtime,
+        })
+    return items
+
+
+def read_kb_live_card(cid: str) -> dict:
+    meta = KB_LIVE_CARDS.get(cid)
+    if not meta:
+        return {"ok": False, "error": f"未知知识卡 ID: {cid}"}
+    fp = KB_ROOT / meta["rel_path"]
+    if not fp.exists():
+        return {"ok": False, "error": f"主库文件不存在: {meta['rel_path']}"}
+    text = fp.read_text(encoding="utf-8", errors="ignore")
+    return {
+        "ok": True,
+        "data": {
+            "id": cid,
+            "title": meta["title"],
+            "rel_path": meta["rel_path"],
+            "chars": len(text),
+            "content": text[:16000],
+            "truncated": len(text) > 16000,
+        },
+    }
+
+
+def run_kb_live_search(preset: str, query: str) -> dict:
+    script = KB_ROOT / "tools" / "search_kb.py"
+    if not script.exists():
+        return {"ok": False, "error": f"未找到检索脚本: {script}"}
+    cmd = ["python", str(script)]
+    if preset and preset != "all":
+        cmd.extend(["--preset", preset])
+    q_parts = [w for w in re.split(r"\s+", (query or "").strip()) if w]
+    cmd.extend(q_parts)
+    t0 = time.time()
+    try:
+        p = subprocess.run(
+            cmd,
+            cwd=str(KB_ROOT),
+            capture_output=True,
+            text=True,
+            encoding="utf-8",
+            errors="ignore",
+            timeout=15,
+        )
+        ms = int((time.time() - t0) * 1000)
+        return {
+            "ok": p.returncode == 0,
+            "elapsed_ms": ms,
+            "cmd": " ".join(["python tools/search_kb.py", *(cmd[2:])]),
+            "output": (p.stdout or p.stderr or "").strip()[:12000],
+        }
+    except Exception as exc:
+        return {"ok": False, "error": str(exc)}
+
+
 def run_qa_gates(prompt_text: str, track: str = "clay") -> dict:
     with tempfile.NamedTemporaryFile("w", suffix=".txt", delete=False, encoding="utf-8") as tf:
         tf.write(prompt_text)
         tmp_path = tf.name
     try:
-        res = {"char_count": len(prompt_text), "track": track}
+        res = {"char_count": len(prompt_text), "track": track, "kb_provenance": []}
         for key, script, extra in [
             ("check_errors", KB_ROOT / "tools" / "check_errors.py", []),
             ("check_copy", KB_ROOT / "tools" / "check_copy.py", []),
@@ -162,10 +341,34 @@ def run_qa_gates(prompt_text: str, track: str = "clay") -> dict:
                 timeout=15,
             )
             res[key] = {"pass": p.returncode == 0, "rc": p.returncode, "output": (p.stdout + "\n" + p.stderr).strip()[:1600]}
+            res["kb_provenance"].append(f"tools/{script.name}")
 
-        if track != "clay":
+        # Live-linked to short-drama-kb v5.4 check_director_grade.py native modes (full / melee / recov)
+        mode_map = {
+            "hk_wuxia": ("fight", "full", "fight_v16"),
+            "v16_epic": ("fight", "full", "fight_v16"),
+            "fight": ("fight", "full", "fight_v16"),
+            "jkd": ("fight", "melee", "melee_jkd_wc"),
+            "wingchun": ("fight", "melee", "melee_jkd_wc"),
+            "melee": ("fight", "melee", "melee_jkd_wc"),
+            "recov": ("fight", "recov", "v2v_recov_p03"),
+            "drama": ("drama", "full", "tigran_acting"),
+            "emotion": ("emotion", "full", "tigran_acting"),
+        }
+        if track in mode_map:
+            g_track, g_mode, card_id = mode_map[track]
             p3 = subprocess.run(
-                ["python", str(KB_ROOT / "tools" / "check_director_grade.py"), tmp_path, "--track", track, "--min-score", "90"],
+                [
+                    "python",
+                    str(KB_ROOT / "tools" / "check_director_grade.py"),
+                    tmp_path,
+                    "--track",
+                    g_track,
+                    "--mode",
+                    g_mode,
+                    "--min-score",
+                    "90",
+                ],
                 cwd=str(KB_ROOT),
                 capture_output=True,
                 text=True,
@@ -173,13 +376,23 @@ def run_qa_gates(prompt_text: str, track: str = "clay") -> dict:
                 errors="ignore",
                 timeout=15,
             )
-            res["check_director_grade"] = {"pass": p3.returncode == 0, "rc": p3.returncode, "output": (p3.stdout + "\n" + p3.stderr).strip()[:1600]}
+            res["check_director_grade"] = {
+                "pass": p3.returncode == 0,
+                "rc": p3.returncode,
+                "mode": g_mode,
+                "output": (p3.stdout + "\n" + p3.stderr).strip()[:1800],
+            }
+            res["kb_provenance"].append(f"tools/check_director_grade.py --track {g_track} --mode {g_mode} --min-score 90")
+            if card_id in KB_LIVE_CARDS:
+                res["kb_provenance"].append(KB_LIVE_CARDS[card_id]["rel_path"])
         else:
             res["check_director_grade"] = {
                 "pass": True,
                 "rc": 0,
-                "output": "白模脱壳支线（档 C / 档 C+）：免强跑纯文生 3000 字字数门禁，已按 Adila「视频压倒文字」＋ 0 错 / 0 抄双门禁核验。",
+                "mode": "clay",
+                "output": "白模/2D站位图预演通道（档 C / C+ 脱壳合同）：免强跑纯文生字数门禁，已按 0 错 / 0 抄双门禁核验。",
             }
+            res["kb_provenance"].append(KB_LIVE_CARDS["clay_previs"]["rel_path"])
         return {"ok": True, "data": res}
     finally:
         try:
@@ -428,7 +641,19 @@ class WorkbenchHandler(BaseHTTPRequestHandler):
                 "video_models": vmodels.get("data", {}).get("models", []) if vmodels.get("ok") else [],
                 "image_models": imodels.get("data", {}).get("models", []) if imodels.get("ok") else [],
                 "preset": load_preset_bundle(),
+                "kb_cards": list_kb_live_cards(),
             })
+            return
+
+        if path == "/api/kb/cards":
+            self._send_json({"ok": True, "cards": list_kb_live_cards()})
+            return
+
+        if path == "/api/kb/card":
+            qs = urllib.parse.parse_qs(parsed.query)
+            cid = (qs.get("id") or [""])[0].strip()
+            resp = read_kb_live_card(cid)
+            self._send_json(resp, 200 if resp.get("ok") else 404)
             return
 
         if path == "/api/status":
@@ -503,6 +728,40 @@ class WorkbenchHandler(BaseHTTPRequestHandler):
 
         if path == "/api/qa/run":
             self._send_json(run_qa_gates(body.get("prompt", ""), body.get("track", "clay")))
+            return
+
+        if path == "/api/kb/search":
+            self._send_json(run_kb_live_search(body.get("preset", "fight"), body.get("query", "")))
+            return
+
+        if path == "/api/prompt/sanitize":
+            self._send_json(sanitize_prompt_v14(body.get("prompt", ""), body.get("style_track", "hk_wuxia")))
+            return
+
+        if path == "/api/blocking/save":
+            import base64
+            b64_data = str(body.get("data_base64", ""))
+            filename = re.sub(r"[^a-zA-Z0-9._\-\u4e00-\u9fa5]", "_", str(body.get("filename", "blocking_diagram.png")))
+            upload_cloud = bool(body.get("upload_to_updream", False))
+            project_id = str(body.get("project_id", "")).strip()
+            if not b64_data:
+                self._send_json({"ok": False, "error": "缺少 2D 站位图图像数据"}, 400)
+                return
+            if "," in b64_data:
+                b64_data = b64_data.split(",", 1)[1]
+            out_dir = MEDIA_ROOT / "blocking_diagrams"
+            out_dir.mkdir(parents=True, exist_ok=True)
+            dst = out_dir / f"{int(time.time())}_{filename}"
+            dst.write_bytes(base64.b64decode(b64_data))
+            rel = dst.relative_to(MEDIA_ROOT).as_posix()
+            result = {"ok": True, "local_path": str(dst), "local_url": f"/media/{rel}", "remote_url": None}
+            if upload_cloud and project_id:
+                up = run_updream_json(["asset", "upload", str(dst), "--project", project_id, "--name", dst.name], timeout=120)
+                if up.get("ok") and up.get("data", {}).get("asset", {}).get("url"):
+                    result["remote_url"] = up["data"]["asset"]["url"]
+                else:
+                    result["upload_warning"] = up.get("error", {}).get("message") or str(up)
+            self._send_json(result)
             return
 
         if path == "/api/blender/open":

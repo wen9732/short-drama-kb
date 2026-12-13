@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="referrer" content="no-referrer" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Open-Previs Studio · 本地导演工作台</title>
+  <title>预演系统 V1.0 · 导演工作台</title>
   <style>
     :root {
       --bg: #0e0f12;
@@ -39,7 +39,7 @@
       -webkit-font-smoothing: antialiased;
     }
 
-    /* Single-line Masthead */
+    /* Single-line Cinema DIT Masthead */
     .topbar {
       position: sticky;
       top: 0;
@@ -50,20 +50,15 @@
       gap: 16px;
       padding: 0 24px;
       height: 54px;
-      background: rgba(14, 15, 18, 0.92);
+      background: rgba(14, 15, 18, 0.94);
       backdrop-filter: blur(10px);
       border-bottom: 1px solid var(--hairline);
     }
-    .brand {
-      display: flex;
-      align-items: baseline;
-      gap: 12px;
-      min-width: 0;
-    }
+    .brand { display: flex; align-items: baseline; gap: 12px; min-width: 0; }
     .brand-mark {
       font-size: var(--text-title);
       font-weight: 700;
-      letter-spacing: -0.025em;
+      letter-spacing: -0.02em;
       color: var(--ink);
       white-space: nowrap;
     }
@@ -78,7 +73,7 @@
     .telemetry {
       display: flex;
       align-items: center;
-      gap: 18px;
+      gap: 16px;
       font-size: var(--text-sm);
       color: var(--muted);
       white-space: nowrap;
@@ -90,18 +85,18 @@
     .status-dot.warn { background: var(--warn); }
     .status-dot.err { background: var(--err); }
 
-    /* Architectural 3-Column Workspace (Hairline Dividers, Zero Nested Card Cages) */
+    /* Architectural 3-Column Workspace */
     .studio-grid {
       display: grid;
-      grid-template-columns: minmax(320px, 1.05fr) minmax(360px, 1.15fr) minmax(310px, 0.95fr);
+      grid-template-columns: minmax(340px, 1.06fr) minmax(380px, 1.18fr) minmax(310px, 0.94fr);
       border-bottom: 1px solid var(--hairline);
       min-height: calc(100vh - 280px);
     }
     .pane {
-      padding: 20px 22px;
+      padding: 18px 20px;
       display: flex;
       flex-direction: column;
-      gap: 16px;
+      gap: 14px;
       min-width: 0;
     }
     .pane + .pane { border-left: 1px solid var(--hairline); }
@@ -110,7 +105,8 @@
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 12px;
+      gap: 10px;
+      flex-wrap: wrap;
     }
     .pane-hd h2 {
       margin: 0;
@@ -119,24 +115,27 @@
       letter-spacing: -0.01em;
       color: var(--ink);
     }
-    .meta-inline {
-      font-size: var(--text-sm);
-      color: var(--muted);
-    }
+    .meta-inline { font-size: var(--text-sm); color: var(--muted); }
+    .row { display: flex; align-items: center; gap: 8px; }
+    .section-divider { height: 1px; background: var(--hairline); margin: 2px 0; }
 
-    /* Video Monitor & 6-Frame Filmstrip */
+    /* Video Monitor & 2D Blocking Canvas */
     .monitor-wrap {
       background: #07080a;
       border: 1px solid var(--hairline);
       border-radius: 6px;
       overflow: hidden;
     }
-    video.monitor {
+    video.monitor { width: 100%; display: block; aspect-ratio: 16 / 9; background: #000; }
+    canvas.blocking-canvas {
       width: 100%;
-      display: block;
       aspect-ratio: 16 / 9;
-      background: #000;
+      display: block;
+      background: #0a0c10;
+      cursor: grab;
+      touch-action: none;
     }
+    canvas.blocking-canvas:active { cursor: grabbing; }
     .monitor-bar {
       display: flex;
       align-items: center;
@@ -144,14 +143,10 @@
       padding: 8px 10px;
       background: var(--surface);
       border-top: 1px solid var(--hairline);
+      flex-wrap: wrap;
     }
-    .filmstrip {
-      display: grid;
-      grid-template-columns: repeat(6, 1fr);
-      gap: 6px;
-    }
+    .filmstrip { display: grid; grid-template-columns: repeat(6, 1fr); gap: 6px; }
     .frame-tile {
-      position: relative;
       cursor: pointer;
       border-radius: 4px;
       overflow: hidden;
@@ -159,16 +154,8 @@
       background: var(--surface);
       transition: border-color 180ms var(--ease), transform 180ms var(--ease);
     }
-    .frame-tile:hover {
-      border-color: var(--accent);
-      transform: translateY(-1px);
-    }
-    .frame-tile img {
-      width: 100%;
-      display: block;
-      aspect-ratio: 16 / 9;
-      object-fit: cover;
-    }
+    .frame-tile:hover { border-color: var(--accent); transform: translateY(-1px); }
+    .frame-tile img { width: 100%; display: block; aspect-ratio: 16 / 9; object-fit: cover; }
     .frame-cap {
       padding: 3px 4px;
       font-size: 12px;
@@ -179,21 +166,42 @@
       text-overflow: ellipsis;
     }
 
-    /* Flat Asset Binding List (Separated by 1px Hairlines) */
-    .section-divider {
-      height: 1px;
-      background: var(--hairline);
-      margin: 2px 0;
-    }
-    .slot-list {
+    /* 2D Blocking Controls Strip */
+    .blocking-tools {
       display: flex;
       flex-direction: column;
+      gap: 8px;
+      padding: 10px;
+      background: var(--surface);
+      border-top: 1px solid var(--hairline);
     }
+    .blocking-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+      font-size: var(--text-sm);
+    }
+    .angle-wrap {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      color: var(--muted);
+    }
+    input[type="range"] {
+      accent-color: var(--accent);
+      width: 110px;
+      cursor: pointer;
+    }
+
+    /* Flat Asset Binding List */
+    .slot-list { display: flex; flex-direction: column; }
     .slot-row {
       display: grid;
       grid-template-columns: 76px 1fr;
       gap: 12px;
-      padding: 11px 0;
+      padding: 10px 0;
       border-top: 1px solid var(--hairline);
       align-items: center;
     }
@@ -215,33 +223,16 @@
     }
     .slot-thumb:hover { border-color: var(--accent); }
     .slot-thumb img { width: 100%; height: 100%; object-fit: cover; display: block; }
-    .slot-meta { min-width: 0; display: flex; flex-direction: column; gap: 5px; }
-    .slot-top {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 8px;
-      font-size: var(--text-sm);
-    }
-    .slot-name {
-      color: var(--ink);
-      font-weight: 500;
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
-    }
+    .slot-meta { min-width: 0; display: flex; flex-direction: column; gap: 4px; }
+    .slot-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; font-size: var(--text-sm); }
+    .slot-name { color: var(--ink); font-weight: 500; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
     .slot-tag { color: var(--accent); font-weight: 650; margin-right: 6px; }
     .slot-state { font-size: var(--text-sm); flex-shrink: 0; }
     .slot-state.bound { color: var(--ok); }
     .slot-state.empty { color: var(--warn); }
-    .slot-actions {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-      font-size: var(--text-sm);
-    }
+    .slot-actions { display: flex; align-items: center; gap: 10px; font-size: var(--text-sm); flex-wrap: wrap; }
 
-    /* Segmented Control (Non-button mode switcher per design skill) */
+    /* Segmented Controls & Exclusive Style Lock */
     .segmented {
       display: inline-flex;
       background: var(--surface);
@@ -254,208 +245,243 @@
       border: none;
       background: transparent;
       color: var(--muted);
-      padding: 5px 11px;
+      padding: 5px 10px;
       border-radius: 4px;
       font-size: var(--text-sm);
       font-weight: 500;
       cursor: pointer;
-      transition: background-color 160ms var(--ease), color 160ms var(--ease);
+      transition: background 160ms var(--ease), color 160ms var(--ease);
+      white-space: nowrap;
     }
     .seg-item:hover { color: var(--ink); }
     .seg-item.active {
       background: var(--surface-elev);
       color: var(--ink);
-      font-weight: 600;
+      box-shadow: inset 0 0 0 1px var(--hairline-strong);
     }
 
+    /* Exclusive Track Radio Bar */
+    .track-lock-bar {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 4px;
+      padding: 3px;
+      background: var(--surface);
+      border: 1px solid var(--hairline);
+      border-radius: 6px;
+    }
+    .track-opt {
+      border: 1px solid transparent;
+      background: transparent;
+      color: var(--muted);
+      padding: 6px 6px;
+      border-radius: 4px;
+      font-size: 12px;
+      font-weight: 550;
+      cursor: pointer;
+      text-align: center;
+      transition: all 160ms var(--ease);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .track-opt:hover { color: var(--ink); background: rgba(243,242,238,0.03); }
+    .track-opt.active {
+      background: rgba(224, 90, 58, 0.16);
+      border-color: rgba(224, 90, 58, 0.55);
+      color: var(--ink);
+    }
+    .track-banner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 7px 10px;
+      background: var(--surface);
+      border-left: 2px solid var(--accent);
+      border-radius: 0 4px 4px 0;
+      font-size: 12px;
+      color: var(--muted);
+    }
+    .track-banner strong { color: var(--ink); font-weight: 600; }
+
     /* Form Controls */
-    .field { display: flex; flex-direction: column; gap: 6px; }
+    .field { display: flex; flex-direction: column; gap: 5px; }
     .field-label {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
       font-size: var(--text-sm);
       color: var(--muted);
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
     }
-    select, input[type="text"], textarea {
+    .form-grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    input[type="text"], select, textarea {
       width: 100%;
       background: var(--surface);
       color: var(--ink);
       border: 1px solid var(--hairline);
-      border-radius: 6px;
-      padding: 8px 10px;
-      font-size: var(--text-sm);
+      border-radius: 5px;
+      padding: 7px 10px;
       font-family: inherit;
-      transition: border-color 160ms var(--ease), background-color 160ms var(--ease);
-    }
-    select:focus, input[type="text"]:focus, textarea:focus {
+      font-size: var(--text-sm);
       outline: none;
-      border-color: var(--accent);
-      background: var(--surface-elev);
+      transition: border-color 160ms var(--ease);
     }
+    input[type="text"]:focus, select:focus, textarea:focus { border-color: var(--accent); }
     textarea.script-editor {
-      min-height: 300px;
-      line-height: 1.65;
-      font-size: var(--text-body);
+      min-height: 290px;
+      flex: 1;
       resize: vertical;
-      padding: 12px 14px;
+      line-height: 1.62;
+      font-size: var(--text-sm);
+      padding: 11px 12px;
+      background: #0c0d10;
     }
 
-    .form-grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
-    .row { display: flex; align-items: center; gap: 8px; }
-
-    /* Purposeful Action Hierarchy: 1 Primary Vermilion CTA + Clean Text/Ghost Links */
+    /* Buttons & Links */
     .btn-primary {
+      border: none;
       background: var(--accent);
       color: var(--accent-ink);
-      border: none;
-      border-radius: 6px;
-      padding: 10px 16px;
+      font-family: inherit;
       font-size: var(--text-body);
       font-weight: 600;
+      padding: 10px 16px;
+      border-radius: 6px;
       cursor: pointer;
-      transition: background-color 160ms var(--ease), transform 160ms var(--ease);
+      transition: background 160ms var(--ease), transform 120ms var(--ease);
     }
     .btn-primary:hover { background: var(--accent-hover); }
     .btn-primary:active { transform: translateY(1px); }
-
     .btn-secondary {
-      background: var(--surface);
-      color: var(--ink);
       border: 1px solid var(--hairline-strong);
-      border-radius: 6px;
-      padding: 8px 12px;
+      background: var(--surface-elev);
+      color: var(--ink);
+      font-family: inherit;
       font-size: var(--text-sm);
       font-weight: 500;
+      padding: 6px 11px;
+      border-radius: 5px;
       cursor: pointer;
-      transition: border-color 160ms var(--ease), background-color 160ms var(--ease);
+      white-space: nowrap;
+      transition: border-color 160ms var(--ease), background 160ms var(--ease);
     }
-    .btn-secondary:hover { border-color: var(--ink); background: var(--surface-elev); }
-
+    .btn-secondary:hover { border-color: var(--accent); background: #222630; }
     .link-act {
-      background: none;
       border: none;
-      padding: 0;
+      background: transparent;
       color: var(--muted);
+      font-family: inherit;
       font-size: var(--text-sm);
+      padding: 0;
       cursor: pointer;
       transition: color 150ms var(--ease);
+      white-space: nowrap;
     }
     .link-act:hover { color: var(--ink); }
     .link-act.accent { color: var(--accent); font-weight: 500; }
+    .link-act.accent:hover { color: var(--accent-hover); }
 
-    /* QA Status Strip */
+    /* Tool Strip & QA Readout */
+    .tool-strip {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
     .qa-strip {
       display: grid;
-      grid-template-columns: repeat(3, 1fr);
+      grid-template-columns: repeat(4, 1fr);
       border: 1px solid var(--hairline);
       border-radius: 6px;
-      overflow: hidden;
       background: var(--surface);
+      overflow: hidden;
     }
     .qa-cell {
-      padding: 9px 12px;
+      padding: 7px 9px;
       display: flex;
       align-items: center;
       justify-content: space-between;
-      font-size: var(--text-sm);
+      gap: 6px;
+      font-size: 12px;
     }
     .qa-cell + .qa-cell { border-left: 1px solid var(--hairline); }
     .qa-k { color: var(--muted); }
-    .qa-v { font-weight: 650; color: var(--muted); }
+    .qa-v { font-weight: 600; color: var(--muted); }
     .qa-v.pass { color: var(--ok); }
     .qa-v.fail { color: var(--err); }
+    .qa-v.warn { color: var(--warn); }
 
-    pre.cli-box {
+    .cli-box {
       margin: 0;
-      padding: 11px 12px;
-      border-radius: 6px;
+      padding: 9px 11px;
       background: #0a0b0e;
       border: 1px solid var(--hairline);
+      border-radius: 5px;
       font-family: ui-monospace, "Cascadia Code", Consolas, monospace;
       font-size: 12px;
       line-height: 1.5;
-      color: #c7d2e5;
+      color: #c8c7c1;
+      overflow: auto;
+      max-height: 130px;
       white-space: pre-wrap;
       word-break: break-all;
-      max-height: 130px;
-      overflow-y: auto;
     }
 
-    /* Bottom Dock: Logs + Project Cloud Gallery */
+    /* Bottom Dock */
     .dock {
-      padding: 18px 24px 28px;
+      padding: 16px 24px 26px;
+      background: var(--surface);
       display: flex;
       flex-direction: column;
       gap: 12px;
     }
-    .prog-rail {
-      width: 100%;
-      height: 4px;
-      background: var(--surface-elev);
-      border-radius: 999px;
-      overflow: hidden;
-    }
-    .prog-bar {
-      height: 100%;
-      width: 0%;
-      background: var(--accent);
-      transition: width 240ms var(--ease);
-    }
-    .dock-split {
-      display: grid;
-      grid-template-columns: 1fr 1.25fr;
-      gap: 20px;
-      align-items: start;
-    }
+    .prog-rail { height: 3px; background: var(--hairline); border-radius: 2px; overflow: hidden; }
+    .prog-bar { height: 100%; width: 0%; background: var(--accent); transition: width 240ms var(--ease); }
+    .dock-split { display: grid; grid-template-columns: 1.15fr 0.85fr; gap: 16px; }
     .log-stream {
-      height: 170px;
-      overflow-y: auto;
-      padding: 10px 12px;
       background: #0a0b0e;
       border: 1px solid var(--hairline);
       border-radius: 6px;
-      font-family: ui-monospace, Consolas, monospace;
+      padding: 10px 12px;
+      font-family: ui-monospace, "Cascadia Code", Consolas, monospace;
       font-size: 12px;
       line-height: 1.55;
-      color: var(--muted);
+      color: #b7b6b0;
+      height: 185px;
+      overflow-y: auto;
     }
     .output-stage {
-      min-height: 170px;
-      background: var(--surface);
+      background: #0a0b0e;
       border: 1px solid var(--hairline);
       border-radius: 6px;
-      padding: 14px;
+      min-height: 185px;
       display: flex;
       align-items: center;
       justify-content: center;
+      padding: 12px;
       color: var(--muted);
       font-size: var(--text-sm);
+      text-align: center;
     }
     .cloud-gallery {
       display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+      grid-template-columns: repeat(auto-fill, minmax(175px, 1fr));
       gap: 10px;
     }
     .cloud-item {
-      background: var(--surface);
       border: 1px solid var(--hairline);
       border-radius: 6px;
       overflow: hidden;
+      background: var(--bg);
       cursor: pointer;
-      transition: border-color 180ms var(--ease), transform 180ms var(--ease);
+      transition: border-color 160ms var(--ease), transform 160ms var(--ease);
     }
     .cloud-item:hover { border-color: var(--accent); transform: translateY(-1px); }
-    .cloud-item img, .cloud-item video {
-      width: 100%;
-      aspect-ratio: 16 / 9;
-      object-fit: cover;
-      display: block;
-      background: #000;
-    }
+    .cloud-item img { width: 100%; aspect-ratio: 16 / 9; object-fit: cover; display: block; background: #000; }
     .cloud-cap {
       padding: 6px 8px;
-      font-size: var(--text-sm);
+      font-size: 12px;
       color: var(--muted);
       display: flex;
       justify-content: space-between;
@@ -468,7 +494,7 @@
       position: fixed;
       inset: 0;
       z-index: 90;
-      background: rgba(8, 9, 12, 0.78);
+      background: rgba(8, 9, 12, 0.8);
       backdrop-filter: blur(4px);
       display: none;
       align-items: center;
@@ -478,11 +504,11 @@
     .modal-backdrop.open { display: flex; }
     .modal-panel {
       width: 100%;
-      max-width: 600px;
+      max-width: 620px;
       background: var(--surface);
       border: 1px solid var(--hairline-strong);
       border-radius: 10px;
-      padding: 22px;
+      padding: 20px;
       display: flex;
       flex-direction: column;
       gap: 14px;
@@ -502,7 +528,20 @@
     }
     .kv-table .k { color: var(--muted); }
     .kv-table .v { color: var(--ink); word-break: break-all; }
-
+    .anchor-card {
+      padding: 10px 12px;
+      background: var(--bg);
+      border: 1px solid var(--hairline);
+      border-radius: 6px;
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+      cursor: pointer;
+      transition: border-color 150ms var(--ease);
+    }
+    .anchor-card:hover { border-color: var(--accent); }
+    .anchor-card strong { font-size: var(--text-sm); color: var(--ink); }
+    .anchor-card span { font-size: 12px; color: var(--muted); line-height: 1.5; }
     .lightbox-img {
       max-width: 92vw;
       max-height: 84vh;
@@ -511,33 +550,29 @@
       display: block;
     }
 
-    /* Responsive Mobile & Laptop Stack */
-    @media (max-width: 1180px) {
+    @media (max-width: 1220px) {
       .studio-grid { grid-template-columns: 1fr; }
       .pane + .pane { border-left: none; border-top: 1px solid var(--hairline); }
       .dock-split { grid-template-columns: 1fr; }
     }
     @media (max-width: 640px) {
-      .topbar { padding: 0 14px; height: auto; min-height: 54px; flex-wrap: wrap; padding-top: 10px; padding-bottom: 10px; }
+      .topbar { padding: 8px 14px; height: auto; flex-wrap: wrap; }
       .brand-sub { display: none; }
       .telemetry { gap: 10px; flex-wrap: wrap; }
-      .pane { padding: 16px 14px; }
-      .dock { padding: 16px 14px 24px; }
+      .pane { padding: 14px; }
+      .dock { padding: 14px 14px 24px; }
       .filmstrip { grid-template-columns: repeat(3, 1fr); }
+      .track-lock-bar { grid-template-columns: repeat(2, 1fr); }
+      .qa-strip { grid-template-columns: repeat(2, 1fr); }
       .form-grid-2 { grid-template-columns: 1fr; }
-      .qa-strip { grid-template-columns: 1fr; }
-      .qa-cell + .qa-cell { border-left: none; border-top: 1px solid var(--hairline); }
-    }
-    @media (prefers-reduced-motion: reduce) {
-      *, *::before, *::after { transition: none !important; animation: none !important; }
     }
   </style>
 </head>
 <body>
   <header class="topbar">
     <div class="brand">
-      <div class="brand-mark">Open-Previs<span>.</span>Studio</div>
-      <div class="brand-sub">Blender 5.2 预演 · 知识库质检 · Updream 透明工作台</div>
+      <div class="brand-mark">预演系统<span> V1.0</span> · 导演工作台</div>
+      <div class="brand-sub">3D 白模 / 2D 站位双模 · 流派隔离单选锁 · V2V 二次多机位 · Updream 透明控台</div>
     </div>
     <div class="telemetry">
       <span class="tel-item"><span class="status-dot ok"></span><span id="gpuLbl" class="tel-val">检测显卡...</span></span>
@@ -548,27 +583,63 @@
   </header>
 
   <main class="studio-grid">
-    <!-- Pane 1: Previs Monitor & Reference Asset Slots -->
+    <!-- Pane 1: Dual-Mode Previs (3D Blender / 2D Blocking Diagram P0-3) & Reference Slots -->
     <section class="pane">
       <div class="pane-hd">
-        <h2>3D 预演监视器与资产绑定</h2>
-        <span class="meta-inline" id="pbMeta">1920×1080 · 24fps</span>
-      </div>
-
-      <div class="monitor-wrap">
-        <video id="pbPlayer" class="monitor" controls playsinline preload="metadata"></video>
-        <div class="monitor-bar">
-          <select id="selLocalVideo" onchange="onSelectLocalVideo()" style="flex:1;"></select>
-          <button class="btn-secondary" onclick="openBlender()">打开 Blender</button>
+        <h2>空间预演器与资产绑定</h2>
+        <div class="segmented" role="tablist">
+          <button id="previsTab3D" class="seg-item active" onclick="switchPrevisMode('3d')">3D 白模 (@视频1)</button>
+          <button id="previsTab2D" class="seg-item" onclick="switchPrevisMode('2d')">2D 平面站位图 (@图片1 · P0-3)</button>
         </div>
       </div>
 
-      <div>
-        <div class="field-label" style="margin-bottom:6px;">
-          <span>0 号相机六段自检帧（点击放大）</span>
-          <span id="frameCountLbl">6 帧</span>
+      <!-- 3D Previs Mode -->
+      <div id="previs3DPanel" style="display:flex; flex-direction:column; gap:12px;">
+        <div class="monitor-wrap">
+          <video id="pbPlayer" class="monitor" controls playsinline preload="metadata"></video>
+          <div class="monitor-bar">
+            <select id="selLocalVideo" onchange="onSelectLocalVideo()" style="flex:1; min-width:160px;"></select>
+            <button class="btn-secondary" onclick="openBlender()">打开 Blender</button>
+          </div>
         </div>
-        <div id="checkGrid" class="filmstrip"></div>
+
+        <div>
+          <div class="field-label" style="margin-bottom:6px;">
+            <span>0 号相机六段自检帧（点击放大）</span>
+            <span id="frameCountLbl">6 帧</span>
+          </div>
+          <div id="checkGrid" class="filmstrip"></div>
+        </div>
+      </div>
+
+      <!-- 2D Blocking Diagram Mode (P0-3: Zero-Blender Interactive Board) -->
+      <div id="previs2DPanel" style="display:none; flex-direction:column; gap:10px;">
+        <div class="monitor-wrap">
+          <canvas id="blockingCanvas" class="blocking-canvas" width="960" height="540"></canvas>
+          <div class="blocking-tools">
+            <div class="blocking-row">
+              <div class="row" style="flex-wrap:wrap;">
+                <button class="btn-secondary" onclick="loadBlockingPreset('corridor1v6')">1v6 长廊阵</button>
+                <button class="btn-secondary" onclick="loadBlockingPreset('duel1v1')">1v1 室内对峙</button>
+                <button class="btn-secondary" onclick="addEnemyToken()">+ 加对手</button>
+                <button class="btn-secondary" onclick="toggleBgScene()">切换场景底图</button>
+              </div>
+              <div class="angle-wrap">
+                <span id="selTokenLbl">主角朝向</span>
+                <input id="rngAngle" type="range" min="0" max="359" value="270" oninput="onAngleSlider(this.value)" />
+                <span id="angleValLbl">0°</span>
+              </div>
+            </div>
+            <div class="blocking-row">
+              <span class="meta-inline">拖拽圆点定 0 秒位置 · 滚轮/滑块转朝向 · 仅锁站位不锁机位（P0-3）</span>
+              <div class="row">
+                <button class="link-act accent" onclick="injectP03Contract()">注入 P0-3 剥离合同</button>
+                <span style="color:var(--hairline-strong);">|</span>
+                <button class="btn-secondary" onclick="exportBlockingDiagram()">导出站位图 → @图片1</button>
+              </div>
+            </div>
+          </div>
+        </div>
       </div>
 
       <div class="section-divider"></div>
@@ -583,31 +654,29 @@
       </div>
 
       <div class="slot-list">
-        <!-- @视频1 Row -->
         <div class="slot-row">
           <div class="slot-thumb" onclick="openPlatformPicker('video', -1)">@视频1</div>
           <div class="slot-meta">
             <div class="slot-top">
-              <span class="slot-name"><span class="slot-tag">@视频1</span>3D 白模预演 (ref_videos)</span>
+              <span class="slot-name"><span class="slot-tag">@视频1</span>3D 白模 / V2V 源视频 (ref_videos)</span>
               <span id="refVideoState" class="slot-state empty">未绑定</span>
             </div>
-            <input id="inpRefVideoUrl" type="text" placeholder="点击下方上传本地 Playblast，或从平台库点选" oninput="saveWorkspaceState(); syncCmd();" />
+            <input id="inpRefVideoUrl" type="text" placeholder="免费上传本地 Playblast，或从平台视频库点选" oninput="saveWorkspaceState(); syncCmd();" />
             <div class="slot-actions">
               <button class="link-act accent" onclick="uploadCurrentPlayblast()">免费上传当前白模</button>
               <button class="link-act" onclick="openPlatformPicker('video', -1)">从平台视频库选</button>
             </div>
           </div>
         </div>
-        <!-- Dynamic @图片1..@图片4 Rows -->
         <div id="imgSlotsBox"></div>
       </div>
       <input id="hiddenFileUpload" type="file" accept="image/*" style="display:none;" onchange="handleLocalImgUpload(event)" />
     </section>
 
-    <!-- Pane 2: Director Prompt & Asset Studio -->
+    <!-- Pane 2: Exclusive Style Lock + Anti-Collapse Tools + Prompt & QA -->
     <section class="pane">
       <div class="pane-hd">
-        <h2>导演提示词与质检</h2>
+        <h2>导演提示词与流派隔离台</h2>
         <div class="segmented" role="tablist">
           <button id="tabVideo" class="seg-item active" onclick="switchMode('video')">视频主提示词</button>
           <button id="tabImage" class="seg-item" onclick="switchMode('image')">资产设定图工坊</button>
@@ -615,43 +684,74 @@
       </div>
 
       <!-- Video Prompt View -->
-      <div id="paneVideo" style="display:flex; flex-direction:column; gap:12px; flex:1;">
-        <div class="row">
-          <select id="selTrack" style="flex:1;">
-            <option value="clay">白模驱动通道（档 C / C+ 脱壳合同）</option>
-            <option value="fight">纯文生动作导演（S+ ≥90 门禁）</option>
-            <option value="drama">短剧导演（S+ ≥90 门禁）</option>
-          </select>
-          <button class="btn-secondary" onclick="runQA()">运行三联质检</button>
+      <div id="paneVideo" style="display:flex; flex-direction:column; gap:10px; flex:1;">
+        <!-- 5-Track Exclusive Style Lock (Single Selection Prevents Rule Fighting!) -->
+        <div class="field">
+          <div class="field-label">
+            <span>流派物理隔离单选锁（单选防混拼 · 严禁四不像打架）</span>
+            <span id="activeTrackBadge" style="color:var(--accent); font-weight:600;">港片武侠 · 实体优先</span>
+          </div>
+          <div class="track-lock-bar" role="radiogroup">
+            <button class="track-opt active" data-track="hk_wuxia" onclick="selectStyleTrack('hk_wuxia')">港片武侠</button>
+            <button class="track-opt" data-track="v16_epic" onclick="selectStyleTrack('v16_epic')">3A史诗 v16</button>
+            <button class="track-opt" data-track="jkd" onclick="selectStyleTrack('jkd')">写实截拳道</button>
+            <button class="track-opt" data-track="wingchun" onclick="selectStyleTrack('wingchun')">写实咏春</button>
+            <button class="track-opt" data-track="recov" onclick="selectStyleTrack('recov')">V2V重拍</button>
+          </div>
+          <div id="trackBanner" class="track-banner">
+            <span id="trackBannerText"><strong>当前物理隔离策略：</strong>港片武侠实拍（《绣春刀》《笑傲江湖》×《叶问》），95% 实体刀剑拳脚接触＋红柱擦镜伪切，绝不隔空发空气波。</span>
+            <button class="link-act accent" onclick="openLiveCardForTrack()" style="flex-shrink:0;">直读主库原卡 →</button>
+          </div>
+        </div>
+
+        <!-- High-Frequency Director Utility Strip -->
+        <div class="tool-strip">
+          <button class="btn-secondary" onclick="loadTrackTemplate()">载入本流派母版</button>
+          <button class="btn-secondary" onclick="runSanitizer(true)">反向词清洗 (v1.4)</button>
+          <button class="btn-secondary" onclick="openAnchorModal()">非常规三锚 (v1.5)</button>
+          <button class="btn-secondary" onclick="openKbLiveModal()">主库真链检索</button>
+          <button class="btn-secondary" onclick="runQA()" style="margin-left:auto; border-color:var(--accent);">运行三联质检</button>
         </div>
 
         <textarea id="txtVideoPrompt" class="script-editor" oninput="updateCounts(); saveWorkspaceState(); syncCmd();"></textarea>
 
         <div class="field-label">
           <span>当前字数：<strong id="charCount" style="color:var(--ink);">0</strong> 字</span>
-          <span>中国雨夜长廊 · 游龙剑 1v6 一镜到底</span>
+          <span id="promptSourceLbl">v2 港片武侠 S+ 97/100 母版</span>
         </div>
 
         <div class="qa-strip">
           <div class="qa-cell"><span class="qa-k">错误门禁</span><span id="gErr" class="qa-v">待检</span></div>
           <div class="qa-cell"><span class="qa-k">原创查重</span><span id="gCopy" class="qa-v">待检</span></div>
-          <div class="qa-cell"><span class="qa-k">导演级质控</span><span id="gGrade" class="qa-v">待检</span></div>
+          <div class="qa-cell"><span class="qa-k">流派质控</span><span id="gGrade" class="qa-v">待检</span></div>
+          <div class="qa-cell"><span class="qa-k">反向词/黑话</span><span id="gSan" class="qa-v">待检</span></div>
         </div>
 
-        <pre id="qaDetail" class="cli-box" style="max-height:112px;">点击「运行三联质检」实时调用本地 short-drama-kb/tools/check_*.py 检查当前提示词。</pre>
+        <pre id="qaDetail" class="cli-box" style="max-height:118px;">点击「反向词一键清洗」或「运行三联质检」实时调用本地规则校验当前流派提示词。</pre>
       </div>
 
       <!-- Asset Prompt Studio View -->
-      <div id="paneImage" style="display:none; flex-direction:column; gap:12px; flex:1;">
+      <div id="paneImage" style="display:none; flex-direction:column; gap:10px; flex:1;">
         <div class="segmented" style="width:100%; display:grid; grid-template-columns:repeat(4,1fr);">
           <button class="seg-item active" data-akey="img1_corridor" onclick="selectAssetTab('img1_corridor', 0)">@图片1 长廊</button>
           <button class="seg-item" data-akey="img2_hero" onclick="selectAssetTab('img2_hero', 1)">@图片2 剑客</button>
           <button class="seg-item" data-akey="img3_assassin" onclick="selectAssetTab('img3_assassin', 2)">@图片3 刺客</button>
           <button class="seg-item" data-akey="img4_sword" onclick="selectAssetTab('img4_sword', 3)">@图片4 游龙剑</button>
         </div>
+        <div class="track-banner">
+          <span><strong>引擎 6 资产润色直连（零视频词污染）：</strong>《丑狐》双态反差 ＋ C1–C4 冷暖对冲色板 ＋ 同源色调绑定</span>
+          <button class="link-act accent" onclick="openKbLiveCard('art_engine6')" style="flex-shrink:0;">直读引擎6原卡 →</button>
+        </div>
+        <div class="tool-strip">
+          <button class="btn-secondary" onclick="applyEngine6Palette('C1')">C1 港风志怪</button>
+          <button class="btn-secondary" onclick="applyEngine6Palette('C2')">C2 雪夜极差</button>
+          <button class="btn-secondary" onclick="applyEngine6Palette('C3')">C3 民国雨夜</button>
+          <button class="btn-secondary" onclick="applyEngine6Palette('C4')">C4 暗黑罪案</button>
+          <button class="btn-secondary" onclick="applyEngine6Palette('DUAL')" style="border-color:var(--accent);">+ 双态极致反差(盛态↔黑化)</button>
+        </div>
         <div id="assetPromptTitle" style="font-size:var(--text-sm); font-weight:600; color:var(--ink);"></div>
         <textarea id="txtImagePrompt" class="script-editor" oninput="syncCmd()"></textarea>
-        <div class="meta-inline">提示：在此生成的新图完成后将自动绑定回左侧对应槽位（扣费前必经二次确认弹窗）。</div>
+        <div class="meta-inline">提示：在此生成的新图完成后自动绑定回左侧对应槽位（扣费前必经二次确认弹窗）。</div>
       </div>
     </section>
 
@@ -677,7 +777,7 @@
           <select id="selVideoModel" onchange="onVideoModelChange()"></select>
         </div>
         <div class="field">
-          <label class="field-label" for="selGenType">生成模式</label>
+          <label class="field-label" for="selGenType">生成模式（ref2v / video_edit）</label>
           <select id="selGenType" onchange="syncCmd()"></select>
         </div>
         <div class="field">
@@ -720,7 +820,7 @@
 
       <div class="field">
         <label class="field-label" for="inpNodeTitle">画布节点标题</label>
-        <input id="inpNodeTitle" type="text" value="中国雨夜长廊_游龙剑1v6_HappyWan720P_30s" oninput="syncCmd()" />
+        <input id="inpNodeTitle" type="text" value="中国雨夜长廊_港片武侠v2_HappyWan_30s" oninput="syncCmd()" />
       </div>
 
       <div class="field">
@@ -738,7 +838,7 @@
     </section>
   </main>
 
-  <!-- Bottom Dock: Live Execution Logs & Project Output Gallery -->
+  <!-- Bottom Dock -->
   <section class="dock">
     <div class="pane-hd">
       <div class="row" style="gap:14px;">
@@ -766,7 +866,47 @@
     </div>
   </section>
 
-  <!-- Platform Asset Library Modal (Images + Videos!) -->
+  <!-- Live KB Search & Real-Time Card Reader Modal (Anti-Idle-Data Bridge) -->
+  <div id="kbLiveModal" class="modal-backdrop">
+    <div class="modal-panel wide">
+      <div class="pane-hd">
+        <h3 class="modal-title">short-drama-kb 主库真链直调台（防吃灰实时直读）</h3>
+        <button class="btn-secondary" onclick="closeKbLiveModal()">关闭</button>
+      </div>
+      <div class="row" style="flex-wrap:wrap; gap:8px;">
+        <select id="selKbPreset" style="width:185px;">
+          <option value="fight">fight（打斗/截拳道/咏春）</option>
+          <option value="image">image（生图/引擎6/丑狐）</option>
+          <option value="reverse">reverse（反推/V2V重拍）</option>
+          <option value="clay">clay（3D白模/2D站位）</option>
+          <option value="emotion">emotion（Tigran活眼表演）</option>
+          <option value="drama">drama（短剧导演）</option>
+        </select>
+        <input id="inpKbQuery" type="text" placeholder="输入关键词直跑 tools/search_kb.py，如：双态反差 咏春 荷兰角 2D站位" style="flex:1; min-width:220px;" onkeydown="if(event.key==='Enter') runKbLiveSearch();" />
+        <button class="btn-primary" style="padding:7px 14px; font-size:13px;" onclick="runKbLiveSearch()">毫秒直检</button>
+      </div>
+      <div id="kbCardStrip" class="tool-strip"></div>
+      <div class="field-label">
+        <span id="kbReadMeta">点击上方任意主库原卡实时读取磁盘最新 .md，或运行 search_kb.py 实时检索</span>
+        <button class="link-act accent" onclick="insertKbExcerptToPrompt()">复制当前摘要进日志</button>
+      </div>
+      <pre id="kbReadBox" class="cli-box" style="max-height:360px; font-size:12.5px; line-height:1.58;"></pre>
+    </div>
+  </div>
+
+  <!-- Unconventional Move 3-Anchor Helper Modal (v1.5) -->
+  <div id="anchorModal" class="modal-backdrop">
+    <div class="modal-panel">
+      <div class="pane-hd">
+        <h3 class="modal-title">非常规招式三层防坍缩锚（v1.5 · 点击直接插入提示词）</h3>
+        <button class="btn-secondary" onclick="closeAnchorModal()">关闭</button>
+      </div>
+      <div class="meta-inline">解决“反手拳变直拳 / 侧踹变摆腿”顽疾：日常高频动作类比 ＋ 显式接触面与掌心朝向 ＋ 矢量一致受击反应。</div>
+      <div id="anchorList" style="display:flex; flex-direction:column; gap:8px; max-height:380px; overflow-y:auto;"></div>
+    </div>
+  </div>
+
+  <!-- Platform Asset Library Modal -->
   <div id="pickerModal" class="modal-backdrop">
     <div class="modal-panel wide">
       <div class="pane-hd">
@@ -780,10 +920,10 @@
         </div>
         <select id="selPickerProject" onchange="loadPlatformAssets()" style="flex:1; min-width:220px;"></select>
         <select id="selPickerTargetSlot" style="width:250px; flex-shrink:0;">
-          <option value="0">绑定到 @图片1（场景长廊）</option>
-          <option value="1">绑定到 @图片2（主角剑客）</option>
-          <option value="2">绑定到 @图片3（黑衣蒙面侠卫）</option>
-          <option value="3">绑定到 @图片4（神兵游龙剑）</option>
+          <option value="0">绑定到 @图片1（场景 / 2D站位图）</option>
+          <option value="1">绑定到 @图片2（主角角色设定）</option>
+          <option value="2">绑定到 @图片3（对手/敌群设定）</option>
+          <option value="3">绑定到 @图片4（武器/关键道具）</option>
         </select>
       </div>
       <div id="pickerGrid" class="cloud-gallery" style="max-height:420px; overflow-y:auto;"></div>
@@ -803,22 +943,153 @@
     </div>
   </div>
 
-  <!-- Clean In-Studio Lightbox -->
+  <!-- Lightbox -->
   <div id="lightboxModal" class="modal-backdrop" onclick="closeLightbox()">
     <img id="lightboxImg" class="lightbox-img" src="" alt="Preview" onclick="event.stopPropagation()" />
   </div>
 
   <script>
     const DEFAULT_SLOTS = [
-      { tag: '@图片1', role: '中国雨夜朱红长廊', presetKey: 'img1_corridor', url: 'https://i0.hdslb.com/bfs/aitool/aniforge/generated_6c63b65b-fc97-44e5-9350-075331d69481.png' },
+      { tag: '@图片1', role: '场景底图 / 2D站位图(P0-3)', presetKey: 'img1_corridor', url: 'https://i0.hdslb.com/bfs/aitool/aniforge/generated_6c63b65b-fc97-44e5-9350-075331d69481.png' },
       { tag: '@图片2', role: '玄衣剑客 · 左高清脸特写', presetKey: 'img2_hero', url: 'https://i0.hdslb.com/bfs/aitool/aniforge/generated_06720b46-720d-45e6-b13b-4c607dd55964.png' },
       { tag: '@图片3', role: '中式黑衣蒙面侠卫 · 6人通用', presetKey: 'img3_assassin', url: 'https://i0.hdslb.com/bfs/aitool/aniforge/generated_79dcc2c7-f040-42f7-a1fd-a0ea580095d9.png' },
       { tag: '@图片4', role: '神兵武器 · 游龙剑', presetKey: 'img4_sword', url: 'https://i0.hdslb.com/bfs/aitool/aniforge/generated_ebf7e204-f4d7-4e95-b2d1-ae9426c6f5ee.png' },
     ];
-    const STORAGE_KEY = 'open_previs_studio_v3';
+    const STORAGE_KEY = 'previs_studio_director_v1';
+
+    const TRACK_META = {
+      hk_wuxia: {
+        badge: '港片武侠 · 实体优先',
+        desc: '港片武侠实拍（《绣春刀》《笑傲江湖》×《叶问》），95% 实体刀剑拳脚接触＋红柱擦镜伪切，绝不隔空发空气波。',
+        qaTrack: 'hk_wuxia',
+        liveCard: 'fight_v16',
+        searchPreset: 'fight',
+      },
+      v16_epic: {
+        badge: '3A 史诗 v16 · 超能满血',
+        desc: '严格隔离超能/3A CG/仙侠主线：0 秒起打、四视角轮换、粒子特效永驻、大破坏不可逆战损（绝不混入写实停顿）。',
+        qaTrack: 'v16_epic',
+        liveCard: 'fight_v16',
+        searchPreset: 'fight',
+      },
+      jkd: {
+        badge: '写实截拳道 JKD · 主库 melee 真链',
+        desc: '独立写实肉搏轨（直连 v5.4 --mode melee 门禁＋56库蒸馏卡）：窄侧身轻弹性、低线截膝、碎节奏、纯正向几何。',
+        qaTrack: 'jkd',
+        liveCard: 'melee_jkd_wc',
+        searchPreset: 'fight',
+      },
+      wingchun: {
+        badge: '写实咏春 Wing Chun · 主库 melee 真链',
+        desc: '独立近身粘手轨（直连 v5.4 --mode melee 门禁＋《叶问》中线粘手）：窄正面沉肘护中线、半鞋长贴步连环冲拳。',
+        qaTrack: 'wingchun',
+        liveCard: 'melee_jkd_wc',
+        searchPreset: 'fight',
+      },
+      recov: {
+        badge: 'V2V 二次多机位 · 主库 recov 真链',
+        desc: '直连 v5.4 --mode recov 门禁＋P0-1原卡：100% 锁死 @视频1 原片动作时间轴，全换 7 组荷兰角穿物中全景常速重拍！',
+        qaTrack: 'recov',
+        liveCard: 'v2v_recov_p03',
+        searchPreset: 'reverse',
+      },
+    };
+
+    const ENGINE6_PALETTES = {
+      C1: '【引擎6·C1 港风志怪/奇幻夜色】背景与定妆幕布锁定低饱和幽绿/复古灰蓝冷雾底（绝非刺眼纯白），前景打高饱和朱红/暖橙烛火主光与红黑刺绣主衣钩子，配轻薄流动烟雾漫反射与泛黄老胶片颗粒，角色侧光色温严格同源于场景主实用光。',
+      C2: '【引擎6·C2 雪夜/荒野悲剧极差】大面积低饱和冷白青积雪与深蓝幽暗林影铺底，画面仅留单一高饱和正红/深绯主体衣袍与近景微弱残烛暖晕，借飘雪与枯草残雪边缘承接冷暖交界高光，角色与场景同源胶片颗粒与柔焦度。',
+      C3: '【引擎6·C3 年代/民国悬疑雨夜】低饱和冷青灰石墙与湿冷灰雾打底，门缝/煤油灯/旧招牌投出克制琥珀暖黄主光，潮湿青石板承接冷暖倒影并借细雨微雾柔和咬合，刻意欠曝 2/3 档并抬起暗部黑位（Lifted Shadows）保留织物纹理。',
+      C4: '【引擎6·C4 暗黑都市罪案对峙】冷青黑/深墨绿室内暗墙配抬起微奶灰暗部（绝无死黑坑），2700K 暖钨丝实用小光池仅局部铺开并迅速衰减进阴影，极淡空气微尘、反光材质三级阶梯控脏，精致室内显式关闭廉价水平炫光。',
+      DUAL: '【引擎6·单身份双态极致反差定妆（盛态A ↔ 枯槁/黑化态B）】严格锁死同一颅面骨相轮廓、同一标志发饰/衣领剪裁与胶片颗粒度；左栏形态A（柔暖侧光、通透温润肤色与含光眼神）与右栏形态B（颧颊凹陷、眉峰凌厉挑起、眼窝深陷暗影、惨白冷灰肤色或战损崩坏态）同幅极致极化对比，绝不磨皮网红脸。',
+    };
+
+    const UNCONVENTIONAL_ANCHORS = [
+      {
+        title: '反手鞭拳（防坍缩成普通直拳）',
+        snippet: '动作如同突然甩出的一记网球反手抽球与反手耳光：前手自胸前护架原地横向鞭甩，以指节背面（戴表盘一侧）率先砸中对手左侧太阳穴与颧骨，掌心始终朝向自己内侧；对手头颅沿来力方向猛然向右侧甩偏，重心向侧后方踉跄跌退两步。',
+      },
+      {
+        title: '截拳道低线侧踹截膝（防抬成高鞭腿）',
+        snippet: '所有腿法严格控制在腰带以下低线：对手刚迈前脚启动刹那，主角前脚如同猛力一脚踹关沉重铁门般直线弹出，脚外刃与脚跟平面率先顶实对手前膝正前方；对方前腿瞬间向后反折失衡、上身前扑，攻势直接扼杀在半途。',
+      },
+      {
+        title: '咏春拍手穿击连环冲拳（同拍同动防先挡后打）',
+        snippet: '后手掌心顺势贴压住对手来拳前臂外侧向下轻按控线，同一刹那前手竖拳如短活塞从胸口中线贴肋直线穿透空当连击下巴与胸骨，双肘紧擦肋部、双脚半鞋长平推跟进死粘不放，将对手直推撞上身后木柱。',
+      },
+      {
+        title: '后蹬重踹（骡子后蹬类比）',
+        snippet: '面对背后逼近，主角迅速转头锁定目标、紧接如同骡子后蹬般向后直线爆踢，平实脚跟率先狠狠砸中对方腹部正中；对手腹腔瞬间受压深凹、整个人向后折腰倒飞犁开积水重重砸地。',
+      },
+      {
+        title: '港片贴地扫堂腿（实体阻力＋重心翻摔）',
+        snippet: '主角骤然压低重心单手撑地贴石疾旋，右脚脚踝与小腿外侧如铁棍扫木桩般紧贴青石板横扫磕实对手支撑脚脚踝；对手双脚瞬间离地腾空侧翻，重重砸落雨湿青石激起大片水浪。',
+      },
+    ];
+
+    const TRACK_TEMPLATES = {
+      jkd: `# 狭巷雨夜 1v2 截拳道实战截击（12秒，写实近身格斗独立轨 · 56库蒸馏）
+
+12秒，16:9。写实街头近身格斗动作对标李小龙《猛龙过江》与《精武门》极简硬核实拍，35mm 钨丝灯冷暖写实电影质感，真实湿润地面与汗水皮肤微肌理，零特效、零慢镜花架子。
+
+【2D 站位与人物锁】
+主角（@图片2）：始终保持窄侧身、右肩与右脚在前、后脚跟微抬悬空的轻弹性站姿，前手半伸悬于肩高护线，目光死锁对手肩部起手动作。两名对手（@图片3）位于前方狭巷内。
+
+【ACTION TIMING｜碎节奏截击（2-4 拍终结 → 完整静止）】
+0-4秒：35mm 中全景贴身跟拍。主角在狭巷中走半弧侧滑步，将两名对手压成前后一条纵线（1号正好挡住身后的2号）。1号刚抬右肩准备抡出大幅摆拳的同一刹那，主角前手竖拳自肩高护架原地直线弹出——肢体首个可见动作即直击本身——短滑步灌注全身重量精准截中 1号下巴。1号挥拳死在半路、头颅猛然向后甩起，踉跄倒退绊住身后的 2号。
+4-9秒：50mm 贴身中景。2号刚跨过倒地 1号迎面扑来，主角前脚如同猛力一脚踹关沉重铁门般直线弹出，所有腿法严格控制在腰带以下低线，脚跟与脚外刃精准截中 2号前膝；2号前腿向后反折上身前扑，主角紧接一记如同网球反手抽球般的反手鞭击，以指节背面（掌心朝向自己）横抽 2号右侧颧骨，2号头颅猛然向左甩偏倒掠身侧砸在铁皮墙面滑落。
+9-12秒：主角立刻收步回到窄侧身轻弹性站姿，双肩下沉、呼吸平缓，在满地雨水中保持长达 1.5 秒的彻底静止不动，目光冷峻锁死巷口。
+
+【AUDIO｜封闭写实肉搏声场】
+细雨落铁皮声、鞋底摩擦湿水泥急响、拳锋闷实砸中下颌骨骼声、靴跟顶实膝盖脆响、衣料撞墙沉闷重响、收势后仅有呼吸与雨声；无配乐，无对白。不要字幕，不要背景音乐。
+
+【FIGHT STYLE LOCK】
+所有腿法严格控制在腰带以下低线；每次出拳从护架原地走最短直线爆发，肢体首个可见动作即打击本身；每次交锋之间主角立刻回到窄侧身保持彻底静止；全片只有最短直线截击与极静停顿。`,
+
+      wingchun: `# 茶楼木廊 1v2 咏春中线粘手快打（12秒，写实咏春独立轨 · 《叶问》对标）
+
+12秒，16:9。写实传统近身功夫对标《叶问》经典实拍打斗，47° 对角视野 50mm 电影质感，暖黄木廊侧光、微尘浮影、粗麻唐装真实皱褶与汗珠肌理，零特效、纯物理拳脚硬桥硬马。
+
+【起手几何与空间锁】
+主角（@图片2）双脚略宽于髋、脚尖微扣夹膝，正身窄面朝向正前方，双手一前一后叠守胸口中线、双肘沉贴肋部。两名对手（@图片3）一前一后立于木廊正前方。
+
+【ACTION TIMING｜连续中线压迫（缝纫机式推进）】
+0-5秒：50mm 侧面中景微晃跟拍。1号挥直拳抢攻面门，主角后手掌心顺势拍按压住 1号前臂外侧控住来势，同一刹那前手竖拳自胸口中线贴肋直线穿透空当连击鼻梁与胸骨；主角重心前压、双脚半鞋长平推跟进死粘不放，胸口中线短活塞连环冲拳如暴雨般直推四拳，将 1号直推撞碎木栏杆倒地。
+5-10秒：45° 斜侧近景。2号趁势贴身扑上挥拳，主角前臂贴桥顺势一扣手腕向己方腰侧猛拉，令 2号重心前倾撞上迎面一记短促贴身竖肘重顶胸肋；紧接主角平脚底如同踹合沉重抽屉般沿中线直踩 2号大腿根部（所有腿法控制在腰带以下），2号闷哼倒滑两米撞翻木凳砸地不起。
+10-12秒：主角收肘落掌重新叠守胸口中线，窄正面稳立木廊中央，气息匀长目光沉静锁死正前方。
+
+【AUDIO｜封闭写实咏春声场】
+木地板滑步擦响、掌臂拍击清脆声、短促连环中线闷击胸骨声、木栏木凳撞碎巨响；无配乐，无对白。不要字幕，不要背景音乐。
+
+【FIGHT STYLE LOCK】
+所有腿法严格控制在腰带以下；每一拳均为从胸口中线贴肋打出的短促直线活塞连击；主角全程保持窄正面正对、以半鞋长平推小步持续前压；整场打斗围绕一条垂直中线与不间断向前粘打推进。`,
+
+      recov: `# 中国雨夜长廊 1v6 — V2V 二次多机位覆盖重拍（RE-COVERAGE · 30秒，7组疯狂荷兰角穿物中全景）
+
+@视频1 是唯一动作源视频（SOURCE VIDEO）：同一场雨夜长廊 1v6 武侠决战、同一个玄衣剑客、同一批六名黑衣杀手、同一条朱红长廊、同一 30 秒时间轴——@视频1 中角色在每一秒做出的每一个动作、走位、出剑、倒地与结果，在本片中 100% 同步发生。
+本片全新重造的只有两件事：全新摄影机机位（CAMERA）与全片真实常速（REAL SPEED）。
+
+【REFERENCES｜V2V 动作锁 × 原机位彻底剥离合同】
+@视频1（动作与表演唯一母源）：仅继承其 0–30 秒逐秒动作编排、人物走位、招式交锋时机与倒地结果。彻底剥离 @视频1 的原摄影机角度、原景别、原特写、原切镜点、原变速与原音轨——本片每一个机位都是全新角度，且全片 30 秒一律以真实 24fps 常速运行。
+@图片1（中国雨夜朱红长廊）、@图片2（玄衣剑客，唯一黑竹斗笠全程稳背肩背）、@图片3（六名黑衣蒙面杀手）、@图片4（游龙剑）：锁定世界材质与人物造型一致性。
+
+【THE CAMERA｜七组怪异穿透前景荷兰角中全景（常速双轨混剪专用）】
+全程由一位手持摄影师以原始粗粝手持风格拍摄，七段硬切（HARD CUT），每一镜均为 25°–35° 明显倾斜荷兰角（DUTCH ANGLE），透过前景实体遮挡物窥视拍摄双人中全景，四壁方位（朱红长廊左壁/右壁/入口/远端出口）严格连贯，且每一镜都将交战双方完整保留在画幅内：
+0-4秒：贴地青石水洼低位 28° 荷兰角中全景，透过前景一盏微微晃动的暖黄油纸灯笼边缘向长廊入口深处拍摄玄衣剑客踏水步入。HARD CUT.
+4-9秒：右侧朱红漆柱后方 30° 荷兰角双人中全景，前景深红漆柱边缘切占画面左三分之一，透过柱缝拍剑客出鞘迎击 1号杀手贴身爆发。HARD CUT.
+9-13秒：低贴青石板缝隙仰拍 25° 荷兰角双人中全景，透过溅起的雨幕水花与散落唐横刀前景拍剑客扫堂腿放倒 1号并顺势切入 2号。HARD CUT.
+13-17秒：左侧廊檐挑高栏杆外向内斜窥 32° 荷兰角中全景，前景湿润黑瓦与垂雨流苏半虚化，中全景完整交代剑客蹬柱凌空破 3号、滑铲破 4号。HARD CUT.
+17-21秒：廊顶天花板木梁角落极限高俯 28° 荷兰角全景，透过一根横穿前景的暗红木梁俯视 5号被踹飞犁水及 6号首领自高梁钉落。HARD CUT.
+21-26秒：低位贴地穿双脚间隙仰拍 35° 荷兰角双人中全景，完整拍摄剑客与 6号首领 3.5 秒高速刀剑三连硬撼、绞飞唐刀插地与最终实斩倒地（战损与倒地杀手不可逆保留）。HARD CUT.
+26-30秒：长廊出口门框暗影外向内反拍 25° 荷兰角中全景，透过门框阴影完整拍剑客挽剑花甩雨归鞘、唯一背挂斗笠稳步走入雨夜。
+
+【AUDIO】
+纯实战雨夜物理声场：暴雨急敲黑瓦、沉重踏水脚步声、刀剑实撞金铁脆响、倒地砸水闷响与清脆归鞘合锁声；无配乐，无对白。不要字幕，不要背景音乐。`,
+    };
 
     let STATE = {
       mode: 'video',
+      previsMode: '3d',
+      styleTrack: 'hk_wuxia',
       pickerKind: 'image',
       videoModels: [],
       imageModels: [],
@@ -830,6 +1101,13 @@
       activeImgSlotIdx: 0,
       uploadSlotIdx: 0,
       imgSlots: JSON.parse(JSON.stringify(DEFAULT_SLOTS)),
+      kbCards: [],
+      // 2D Blocking Board State
+      blockingBgImg: null,
+      showBgScene: false,
+      selectedTokenId: 'hero',
+      draggingTokenId: null,
+      tokens: [],
     };
 
     function proxyImg(u) {
@@ -843,9 +1121,7 @@
       document.getElementById('lightboxImg').src = src;
       document.getElementById('lightboxModal').classList.add('open');
     }
-    function closeLightbox() {
-      document.getElementById('lightboxModal').classList.remove('open');
-    }
+    function closeLightbox() { document.getElementById('lightboxModal').classList.remove('open'); }
 
     function addLog(msg) {
       const box = document.getElementById('logBox');
@@ -855,12 +1131,476 @@
       box.scrollTop = box.scrollHeight;
     }
 
+    /* ================= 2D BLOCKING DIAGRAM ENGINE (P0-3) ================= */
+    function loadBlockingPreset(kind) {
+      if (kind === 'corridor1v6') {
+        STATE.tokens = [
+          { id: 'hero', label: '主角', role: 'hero', x: 480, y: 445, angle: 270, color: '#e05a3a' },
+          { id: 'e1', label: '1号', role: 'enemy', x: 480, y: 345, angle: 90, color: '#4d96ff' },
+          { id: 'e2', label: '2号', role: 'enemy', x: 375, y: 270, angle: 75, color: '#4d96ff' },
+          { id: 'e3', label: '3号', role: 'enemy', x: 585, y: 225, angle: 110, color: '#4d96ff' },
+          { id: 'e4', label: '4号', role: 'enemy', x: 410, y: 165, angle: 85, color: '#4d96ff' },
+          { id: 'e5', label: '5号', role: 'enemy', x: 545, y: 120, angle: 100, color: '#4d96ff' },
+          { id: 'e6', label: '6号梁上', role: 'boss', x: 480, y: 65, angle: 90, color: '#f5b041' },
+        ];
+      } else {
+        STATE.tokens = [
+          { id: 'hero', label: '主角', role: 'hero', x: 320, y: 280, angle: 0, color: '#e05a3a' },
+          { id: 'e1', label: '对手A', role: 'enemy', x: 640, y: 280, angle: 180, color: '#4d96ff' },
+        ];
+      }
+      STATE.selectedTokenId = 'hero';
+      syncAngleSlider();
+      drawBlockingCanvas();
+      addLog(`2D 平面站位图已载入预设：${kind === 'corridor1v6' ? '1v6 朱红长廊阵（主角身后全空）' : '1v1 室内对峙阵（3.2m 间距）'}`);
+    }
+
+    function addEnemyToken() {
+      const idx = STATE.tokens.filter(t => t.role !== 'hero').length + 1;
+      const t = {
+        id: 'e_' + Date.now(),
+        label: `${idx}号`,
+        role: 'enemy',
+        x: 340 + (idx * 55) % 320,
+        y: 120 + (idx * 35) % 180,
+        angle: 90,
+        color: '#4d96ff',
+      };
+      STATE.tokens.push(t);
+      STATE.selectedTokenId = t.id;
+      syncAngleSlider();
+      drawBlockingCanvas();
+    }
+
+    function toggleBgScene() {
+      STATE.showBgScene = !STATE.showBgScene;
+      if (STATE.showBgScene && STATE.imgSlots[0]?.url) {
+        const img = new Image();
+        img.crossOrigin = 'anonymous';
+        img.onload = () => { STATE.blockingBgImg = img; drawBlockingCanvas(); };
+        img.src = proxyImg(STATE.imgSlots[0].url);
+      } else {
+        drawBlockingCanvas();
+      }
+    }
+
+    function syncAngleSlider() {
+      const tok = STATE.tokens.find(t => t.id === STATE.selectedTokenId);
+      if (!tok) return;
+      document.getElementById('selTokenLbl').textContent = `${tok.label}朝向`;
+      document.getElementById('rngAngle').value = String(Math.round(tok.angle));
+      document.getElementById('angleValLbl').textContent = `${Math.round(tok.angle)}°`;
+    }
+
+    function onAngleSlider(val) {
+      const tok = STATE.tokens.find(t => t.id === STATE.selectedTokenId);
+      if (!tok) return;
+      tok.angle = Number(val);
+      document.getElementById('angleValLbl').textContent = `${Math.round(tok.angle)}°`;
+      drawBlockingCanvas();
+    }
+
+    function drawBlockingCanvas() {
+      const cv = document.getElementById('blockingCanvas');
+      if (!cv) return;
+      const ctx = cv.getContext('2d');
+      const W = cv.width, H = cv.height;
+      ctx.clearRect(0, 0, W, H);
+
+      // Background: subtle dark blueprint or loaded scene image
+      ctx.fillStyle = '#0c0f15';
+      ctx.fillRect(0, 0, W, H);
+      if (STATE.showBgScene && STATE.blockingBgImg) {
+        ctx.save();
+        ctx.globalAlpha = 0.42;
+        ctx.drawImage(STATE.blockingBgImg, 0, 0, W, H);
+        ctx.restore();
+      }
+
+      // Metric Grid (1 cell = 1.0m = 60px)
+      ctx.strokeStyle = 'rgba(243,242,238,0.08)';
+      ctx.lineWidth = 1;
+      for (let x = 0; x <= W; x += 60) {
+        ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, H); ctx.stroke();
+      }
+      for (let y = 0; y <= H; y += 60) {
+        ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(W, y); ctx.stroke();
+      }
+
+      // Corridor / Stage Zone Guide
+      ctx.strokeStyle = 'rgba(224,90,58,0.28)';
+      ctx.lineWidth = 2;
+      ctx.strokeRect(240, 24, 480, 492);
+
+      // Zone Labels (TOP = Forward Depth, BOTTOM = Empty Rear)
+      ctx.fillStyle = 'rgba(243,242,238,0.52)';
+      ctx.font = '600 14px "PingFang SC", sans-serif';
+      ctx.fillText('前方纵深（出口 / 对手区）▲', 252, 46);
+      ctx.fillText('0秒主角身后空区（严禁刷人）', 252, 504);
+      ctx.fillStyle = 'rgba(243,242,238,0.36)';
+      ctx.font = '12px monospace';
+      ctx.fillText('2D BLOCKING DIAGRAM · P0-3 · 1 GRID = 1.0m', 18, 24);
+
+      // Draw distance lines from Hero to nearest enemies
+      const hero = STATE.tokens.find(t => t.role === 'hero');
+      if (hero) {
+        STATE.tokens.filter(t => t.role !== 'hero').forEach(e => {
+          const distM = (Math.hypot(e.x - hero.x, e.y - hero.y) / 60).toFixed(1);
+          ctx.save();
+          ctx.setLineDash([4, 4]);
+          ctx.strokeStyle = 'rgba(243,242,238,0.18)';
+          ctx.beginPath(); ctx.moveTo(hero.x, hero.y); ctx.lineTo(e.x, e.y); ctx.stroke();
+          ctx.fillStyle = 'rgba(243,242,238,0.55)';
+          ctx.font = '12px monospace';
+          ctx.fillText(`${distM}m`, (hero.x + e.x) / 2 + 4, (hero.y + e.y) / 2 - 4);
+          ctx.restore();
+        });
+      }
+
+      // Draw Tokens with directional facing arrow
+      STATE.tokens.forEach(tok => {
+        const rad = (tok.angle * Math.PI) / 180;
+        const isSel = tok.id === STATE.selectedTokenId;
+        const r = tok.role === 'hero' ? 22 : 18;
+
+        // Direction cone
+        ctx.save();
+        ctx.translate(tok.x, tok.y);
+        ctx.rotate(rad);
+        ctx.fillStyle = tok.role === 'hero' ? 'rgba(224,90,58,0.22)' : 'rgba(77,150,255,0.18)';
+        ctx.beginPath();
+        ctx.moveTo(0, 0);
+        ctx.arc(0, 0, r + 26, -0.45, 0.45);
+        ctx.closePath();
+        ctx.fill();
+
+        // Arrow shaft
+        ctx.strokeStyle = tok.color;
+        ctx.lineWidth = 3;
+        ctx.beginPath();
+        ctx.moveTo(r - 2, 0);
+        ctx.lineTo(r + 22, 0);
+        ctx.stroke();
+        ctx.beginPath();
+        ctx.moveTo(r + 24, 0);
+        ctx.lineTo(r + 14, -7);
+        ctx.lineTo(r + 14, 7);
+        ctx.closePath();
+        ctx.fillStyle = tok.color;
+        ctx.fill();
+        ctx.restore();
+
+        // Body circle
+        ctx.beginPath();
+        ctx.arc(tok.x, tok.y, r, 0, Math.PI * 2);
+        ctx.fillStyle = tok.color;
+        ctx.fill();
+        ctx.lineWidth = isSel ? 3 : 1.5;
+        ctx.strokeStyle = isSel ? '#ffffff' : 'rgba(255,255,255,0.55)';
+        ctx.stroke();
+
+        // Label
+        ctx.fillStyle = '#ffffff';
+        ctx.font = '700 13px "PingFang SC", sans-serif';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillText(tok.label, tok.x, tok.y);
+      });
+      ctx.textAlign = 'left';
+      ctx.textBaseline = 'alphabetic';
+    }
+
+    function initBlockingCanvasEvents() {
+      const cv = document.getElementById('blockingCanvas');
+      const getPos = (e) => {
+        const rect = cv.getBoundingClientRect();
+        const cx = (e.touches ? e.touches[0].clientX : e.clientX) - rect.left;
+        const cy = (e.touches ? e.touches[0].clientY : e.clientY) - rect.top;
+        return { x: cx * (cv.width / rect.width), y: cy * (cv.height / rect.height) };
+      };
+      cv.addEventListener('pointerdown', (e) => {
+        const p = getPos(e);
+        const hit = [...STATE.tokens].reverse().find(t => Math.hypot(t.x - p.x, t.y - p.y) <= 26);
+        if (hit) {
+          STATE.selectedTokenId = hit.id;
+          STATE.draggingTokenId = hit.id;
+          cv.setPointerCapture(e.pointerId);
+          syncAngleSlider();
+          drawBlockingCanvas();
+        }
+      });
+      cv.addEventListener('pointermove', (e) => {
+        if (!STATE.draggingTokenId) return;
+        const p = getPos(e);
+        const tok = STATE.tokens.find(t => t.id === STATE.draggingTokenId);
+        if (tok) {
+          tok.x = Math.max(24, Math.min(cv.width - 24, p.x));
+          tok.y = Math.max(24, Math.min(cv.height - 24, p.y));
+          drawBlockingCanvas();
+        }
+      });
+      cv.addEventListener('pointerup', () => { STATE.draggingTokenId = null; });
+      cv.addEventListener('wheel', (e) => {
+        e.preventDefault();
+        const tok = STATE.tokens.find(t => t.id === STATE.selectedTokenId);
+        if (!tok) return;
+        tok.angle = (tok.angle + (e.deltaY > 0 ? 15 : -15) + 360) % 360;
+        syncAngleSlider();
+        drawBlockingCanvas();
+      }, { passive: false });
+    }
+
+    function buildP03ContractText() {
+      const hero = STATE.tokens.find(t => t.role === 'hero');
+      const enemies = STATE.tokens.filter(t => t.role !== 'hero');
+      const posLines = enemies.map(e => {
+        const dist = hero ? (Math.hypot(e.x - hero.x, e.y - hero.y) / 60).toFixed(1) : '2.5';
+        const side = hero ? (e.x < hero.x - 30 ? '左前方' : (e.x > hero.x + 30 ? '右前方' : '正前方')) : '前方';
+        return `${e.label}位于主角${side}约 ${dist} 米处并正面朝向主角`;
+      }).join('；');
+      return (
+        `【P0-3｜2D 高位平面站位图单职剥离合同（@图片1 BLOCKING DIAGRAM）】\n` +
+        `@图片1 仅定义唯一一件事：第 0 秒主角与全部对手相对环境的起始平面位置与面朝方向（${posLines || '按图示初始对峙'}；主角身后区域绝对空无一人）。\n` +
+        `严禁继承 @图片1 的俯拍机位、高度、焦段、网格线条、彩色圆点箭头标记与光影——全片每一镜的摄影机角度、景别与打光一律严格服从下方分镜表。\n\n`
+      );
+    }
+
+    function injectP03Contract() {
+      const ta = document.getElementById('txtVideoPrompt');
+      const contract = buildP03ContractText();
+      const cleaned = ta.value.replace(/【P0-3｜2D 高位平面站位图单职剥离合同[\s\S]*?分镜表。\s*/m, '');
+      ta.value = contract + cleaned;
+      updateCounts();
+      saveWorkspaceState();
+      syncCmd();
+      addLog('已按当前 2D 站位画板真实距离与朝向，注入 P0-3 单职剥离合同至提示词顶部。');
+    }
+
+    async function exportBlockingDiagram() {
+      const cv = document.getElementById('blockingCanvas');
+      const data_base64 = cv.toDataURL('image/png');
+      const pid = document.getElementById('selProject').value;
+      addLog('正在导出 2D 高位平面站位图（免费保存到本地并同步上传绑定 @图片1）...');
+      const r = await fetch('/api/blocking/save', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          filename: 'blocking_diagram_p03.png',
+          data_base64,
+          upload_to_updream: Boolean(pid),
+          project_id: pid,
+        }),
+      });
+      const d = await r.json();
+      if (d.ok) {
+        STATE.imgSlots[0].url = d.remote_url || d.local_url;
+        STATE.imgSlots[0].role = '2D 平面站位图 (Blocking P0-3)';
+        renderImgSlots();
+        saveWorkspaceState();
+        syncCmd();
+        addLog(`2D 站位图已导出并绑定到 @图片1（${d.remote_url ? '已同步上传至 Updream 云端' : '本地就绪'}）。`);
+      } else {
+        addLog('导出失败: ' + JSON.stringify(d));
+      }
+    }
+
+    function switchPrevisMode(mode) {
+      STATE.previsMode = mode;
+      document.getElementById('previsTab3D').classList.toggle('active', mode === '3d');
+      document.getElementById('previsTab2D').classList.toggle('active', mode === '2d');
+      document.getElementById('previs3DPanel').style.display = mode === '3d' ? 'flex' : 'none';
+      document.getElementById('previs2DPanel').style.display = mode === '2d' ? 'flex' : 'none';
+      if (mode === '2d') drawBlockingCanvas();
+    }
+
+    /* ================= EXCLUSIVE STYLE TRACK LOCK & TOOLS ================= */
+    function selectStyleTrack(track) {
+      STATE.styleTrack = track;
+      document.querySelectorAll('.track-opt').forEach(btn => {
+        btn.classList.toggle('active', btn.dataset.track === track);
+      });
+      const meta = TRACK_META[track] || TRACK_META.hk_wuxia;
+      document.getElementById('activeTrackBadge').textContent = meta.badge;
+      const card = (STATE.kbCards || []).find(c => c.id === meta.liveCard);
+      const liveHint = card && card.exists ? ` · 直连主库卡(${card.chars}字)` : '';
+      document.getElementById('trackBannerText').innerHTML = `<strong>当前物理隔离策略${liveHint}：</strong>${meta.desc}`;
+      if (track === 'recov') {
+        const gt = document.getElementById('selGenType');
+        if ([...gt.options].some(o => o.value === 'video_edit')) gt.value = 'video_edit';
+      }
+      saveWorkspaceState();
+      syncCmd();
+      addLog(`已切换物理隔离单选锁 -> ${meta.badge}${liveHint}`);
+    }
+
+    /* ================= LIVE KB BRIDGE (ANTI-IDLE-DATA) ================= */
+    function renderKbCardStrip() {
+      const box = document.getElementById('kbCardStrip');
+      if (!box) return;
+      box.innerHTML = (STATE.kbCards || []).map(c => `
+        <button class="btn-secondary" onclick="openKbLiveCard('${c.id}')" title="${c.rel_path}">
+          ${c.exists ? '● ' : '○ '}${c.title.split('（')[0]} (${c.chars}字)
+        </button>
+      `).join('');
+    }
+
+    function openKbLiveModal() {
+      const meta = TRACK_META[STATE.styleTrack] || TRACK_META.hk_wuxia;
+      document.getElementById('selKbPreset').value = STATE.mode === 'image' ? 'image' : (meta.searchPreset || 'fight');
+      renderKbCardStrip();
+      document.getElementById('kbLiveModal').classList.add('open');
+    }
+
+    function closeKbLiveModal() {
+      document.getElementById('kbLiveModal').classList.remove('open');
+    }
+
+    function openLiveCardForTrack() {
+      const meta = TRACK_META[STATE.styleTrack] || TRACK_META.hk_wuxia;
+      openKbLiveCard(meta.liveCard || 'fight_v16');
+    }
+
+    async function openKbLiveCard(cid) {
+      renderKbCardStrip();
+      document.getElementById('kbLiveModal').classList.add('open');
+      document.getElementById('kbReadMeta').textContent = '正在实时读取主库磁盘原卡...';
+      document.getElementById('kbReadBox').textContent = '加载中...';
+      const r = await fetch('/api/kb/card?id=' + encodeURIComponent(cid));
+      const d = await r.json();
+      if (d.ok && d.data) {
+        document.getElementById('kbReadMeta').textContent = `实时直读成功：${d.data.rel_path}（共 ${d.data.chars} 字）`;
+        document.getElementById('kbReadBox').textContent = d.data.content + (d.data.truncated ? '\n\n...[后续内容过长已截断显示，完整文件已在线连接]' : '');
+        addLog(`【主库真链直读】已读取最新原卡：${d.data.rel_path}（${d.data.chars}字）`);
+      } else {
+        document.getElementById('kbReadMeta').textContent = '读取失败';
+        document.getElementById('kbReadBox').textContent = JSON.stringify(d, null, 2);
+      }
+    }
+
+    async function runKbLiveSearch() {
+      const preset = document.getElementById('selKbPreset').value;
+      const query = document.getElementById('inpKbQuery').value.trim();
+      document.getElementById('kbReadMeta').textContent = `正在执行 tools/search_kb.py --preset ${preset} ...`;
+      document.getElementById('kbReadBox').textContent = '毫秒检索中...';
+      const r = await fetch('/api/kb/search', {
+        method: 'POST', headers: {'Content-Type': 'application/json'},
+        body: JSON.stringify({ preset, query })
+      });
+      const d = await r.json();
+      if (d.ok) {
+        document.getElementById('kbReadMeta').textContent = `真链检索命中（耗时 ${d.elapsed_ms}ms）：${d.cmd}`;
+        document.getElementById('kbReadBox').textContent = d.output || '（无匹配结果）';
+        addLog(`【主库真链检索】${d.cmd}（${d.elapsed_ms}ms）`);
+      } else {
+        document.getElementById('kbReadMeta').textContent = '检索报错';
+        document.getElementById('kbReadBox').textContent = d.error || d.output || JSON.stringify(d);
+      }
+    }
+
+    function insertKbExcerptToPrompt() {
+      const meta = document.getElementById('kbReadMeta').textContent;
+      addLog('【主库真链溯源记录】' + meta);
+    }
+
+    function applyEngine6Palette(code) {
+      const text = ENGINE6_PALETTES[code];
+      if (!text) return;
+      const ta = document.getElementById('txtImagePrompt');
+      ta.value = ta.value.trim() + '\n\n' + text;
+      syncCmd();
+      addLog(`【引擎6 真链直注】已向当前资产设定图提示词注入：${code}（来源：质感前置与场景美学自动润色引擎.md）`);
+    }
+
+    function loadTrackTemplate() {
+      const t = STATE.styleTrack;
+      if (t === 'hk_wuxia' && STATE.preset?.prompt) {
+        document.getElementById('txtVideoPrompt').value = STATE.preset.prompt;
+        document.getElementById('promptSourceLbl').textContent = `已载入 ${STATE.preset.prompt_source || '港片武侠 v2 母版'}`;
+      } else if (TRACK_TEMPLATES[t]) {
+        document.getElementById('txtVideoPrompt').value = TRACK_TEMPLATES[t];
+        document.getElementById('promptSourceLbl').textContent = `已载入 ${TRACK_META[t].badge} 独立母版`;
+      } else {
+        addLog('3A 史诗 v16 流派请直接编写或粘贴你的 3A 提示词，再运行 S+ ≥90 门禁检验。');
+        return;
+      }
+      updateCounts();
+      saveWorkspaceState();
+      syncCmd();
+      addLog(`已载入「${TRACK_META[t].badge}」独立无污染母版。`);
+    }
+
+    async function runSanitizer(applyClean = true) {
+      const ta = document.getElementById('txtVideoPrompt');
+      const r = await fetch('/api/prompt/sanitize', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ prompt: ta.value, style_track: STATE.styleTrack }),
+      });
+      const d = await r.json();
+      if (!d.ok) return;
+      const res = d.data;
+      const el = document.getElementById('gSan');
+      const issueCount = res.negative_hits.length + res.jargon_hits.length;
+      if (applyClean && res.negative_hits.length > 0) {
+        ta.value = res.cleaned_prompt;
+        updateCounts();
+        saveWorkspaceState();
+        syncCmd();
+      }
+      el.textContent = issueCount === 0 ? '洁净' : (applyClean && res.jargon_hits.length === 0 ? `已洗 ${res.negative_hits.length} 处` : `提示 ${issueCount} 处`);
+      el.className = 'qa-v ' + (issueCount === 0 || (applyClean && res.jargon_hits.length === 0) ? 'pass' : 'warn');
+
+      const lines = [];
+      lines.push(`[v1.4/v1.5 反向词与几何清洗报告 · 流派=${STATE.styleTrack}]`);
+      if (res.negative_hits.length) {
+        lines.push(`• 已自动将 ${res.negative_hits.length} 处反向禁词转正：` + res.negative_hits.map(h => `「${h.found}」→「${h.replacement}」`).join('；'));
+      } else {
+        lines.push('• 反向禁词（粉红大象）：0 命中 ✓');
+      }
+      if (res.jargon_hits.length) {
+        lines.push(`• 检出武术黑话（建议改为纯身体几何）：` + res.jargon_hits.map(j => `${j.term} → ${j.advice}`).join('；'));
+      } else {
+        lines.push('• 武术黑话：0 命中 ✓');
+      }
+      if (res.unconventional_hits.length) {
+        lines.push(`• 检出非常规招式（请确认已含 v1.5 三锚）：` + res.unconventional_hits.map(u => `${u.move}(${u.anchor})`).join('；'));
+      }
+      if (res.bloat_warning) lines.push('• ⚠️ ' + res.bloat_warning);
+      document.getElementById('qaDetail').textContent = lines.join('\n');
+      addLog(`反向词与黑话检查完成：反向词=${res.negative_hits.length}，黑话=${res.jargon_hits.length}`);
+    }
+
+    function openAnchorModal() {
+      const box = document.getElementById('anchorList');
+      box.innerHTML = UNCONVENTIONAL_ANCHORS.map((a, i) => `
+        <div class="anchor-card" onclick="insertAnchorSnippet(${i})">
+          <strong>${a.title}</strong>
+          <span>${a.snippet}</span>
+        </div>
+      `).join('');
+      document.getElementById('anchorModal').classList.add('open');
+    }
+    function closeAnchorModal() { document.getElementById('anchorModal').classList.remove('open'); }
+    function insertAnchorSnippet(i) {
+      const a = UNCONVENTIONAL_ANCHORS[i];
+      const ta = document.getElementById('txtVideoPrompt');
+      const pos = ta.selectionStart || ta.value.length;
+      ta.value = ta.value.slice(0, pos) + '\n' + a.snippet + '\n' + ta.value.slice(pos);
+      updateCounts();
+      saveWorkspaceState();
+      syncCmd();
+      closeAnchorModal();
+      addLog(`已插入 v1.5 三层防坍缩动作句：${a.title}`);
+    }
+
+    /* ================= WORKSPACE STATE & UPDREAM CONTROLS ================= */
     function saveWorkspaceState() {
       try {
         localStorage.setItem(STORAGE_KEY, JSON.stringify({
           imgSlots: STATE.imgSlots,
           refVideoUrl: document.getElementById('inpRefVideoUrl').value.trim(),
           videoPrompt: document.getElementById('txtVideoPrompt').value,
+          styleTrack: STATE.styleTrack,
         }));
       } catch (_) {}
     }
@@ -870,12 +1610,9 @@
         const raw = localStorage.getItem(STORAGE_KEY);
         if (!raw) return;
         const s = JSON.parse(raw);
-        if (Array.isArray(s.imgSlots) && s.imgSlots.length === 4) {
-          STATE.imgSlots = s.imgSlots;
-        }
-        if (s.refVideoUrl) {
-          document.getElementById('inpRefVideoUrl').value = s.refVideoUrl;
-        }
+        if (Array.isArray(s.imgSlots) && s.imgSlots.length === 4) STATE.imgSlots = s.imgSlots;
+        if (s.refVideoUrl) document.getElementById('inpRefVideoUrl').value = s.refVideoUrl;
+        if (s.styleTrack && TRACK_META[s.styleTrack]) selectStyleTrack(s.styleTrack);
       } catch (_) {}
     }
 
@@ -886,9 +1623,10 @@
         document.getElementById('txtVideoPrompt').value = STATE.preset.prompt;
         updateCounts();
       }
+      selectStyleTrack('hk_wuxia');
       renderImgSlots();
       syncCmd();
-      addLog('已重置为默认「中国雨夜长廊 · 游龙剑 1v6」全套四图＋终版提示词。');
+      addLog('已重置为默认「中国雨夜长廊 · 港片武侠 v2」四图＋母版提示词。');
     }
 
     function renderImgSlots() {
@@ -914,34 +1652,19 @@
       `).join('');
     }
 
-    function clearSlot(idx) {
-      STATE.imgSlots[idx].url = '';
-      renderImgSlots();
-      saveWorkspaceState();
-      syncCmd();
-    }
-
-    function goGenerateSlot(idx) {
-      STATE.activeImgSlotIdx = idx;
-      switchMode('image');
-      selectAssetTab(STATE.imgSlots[idx].presetKey, idx);
-    }
-
+    function clearSlot(idx) { STATE.imgSlots[idx].url = ''; renderImgSlots(); saveWorkspaceState(); syncCmd(); }
+    function goGenerateSlot(idx) { STATE.activeImgSlotIdx = idx; switchMode('image'); selectAssetTab(STATE.imgSlots[idx].presetKey, idx); }
     function selectAssetTab(key, slotIdx) {
       STATE.activeImgSlotIdx = slotIdx;
-      document.querySelectorAll('#paneImage [data-akey]').forEach(btn => {
-        btn.classList.toggle('active', btn.dataset.akey === key);
-      });
+      document.querySelectorAll('#paneImage [data-akey]').forEach(btn => btn.classList.toggle('active', btn.dataset.akey === key));
       loadAssetPrompt(key, true);
     }
-
     function triggerLocalUpload(idx) {
       STATE.uploadSlotIdx = idx;
       const inp = document.getElementById('hiddenFileUpload');
       inp.value = '';
       inp.click();
     }
-
     async function handleLocalImgUpload(ev) {
       const file = ev.target.files?.[0];
       if (!file) return;
@@ -957,9 +1680,7 @@
         const d = await r.json();
         if (d.ok && d.data?.asset?.url) {
           STATE.imgSlots[STATE.uploadSlotIdx].url = d.data.asset.url;
-          renderImgSlots();
-          saveWorkspaceState();
-          syncCmd();
+          renderImgSlots(); saveWorkspaceState(); syncCmd();
           addLog(`上传并绑定成功 -> ${STATE.imgSlots[STATE.uploadSlotIdx].tag}`);
         } else {
           addLog('上传失败: ' + JSON.stringify(d));
@@ -979,12 +1700,14 @@
         document.getElementById('authDot').className = 'status-dot ok';
         document.getElementById('authLbl').textContent = `${d.auth.user?.username || 'Updream'} · ${d.auth.credits.membership} · ${d.auth.credits.balance_credits} 积分`;
       }
-      addLog('已刷新显卡、Blender MCP 与 Updream 实时余额（保留当前所有参数配置）。');
+      addLog('已刷新显卡、Blender MCP 与 Updream 实时余额。');
     }
 
     async function bootstrap() {
+      initBlockingCanvasEvents();
+      loadBlockingPreset('corridor1v6');
       loadSavedWorkspaceState();
-      addLog('正在连接本机显卡、Blender 与 Updream 服务端...');
+      addLog('正在启动「预演系统 V1.0 导演工作台」并检测显卡/Blender/Updream...');
       const r = await fetch('/api/bootstrap');
       const d = await r.json();
       if (!d.ok) return;
@@ -1013,7 +1736,6 @@
 
       STATE.videoModels = d.video_models || [];
       STATE.imageModels = d.image_models || [];
-
       const svm = document.getElementById('selVideoModel');
       svm.innerHTML = '';
       STATE.videoModels.forEach(m => {
@@ -1036,7 +1758,9 @@
       });
       onImageModelChange();
 
+      STATE.kbCards = d.kb_cards || [];
       STATE.preset = d.preset;
+      selectStyleTrack(STATE.styleTrack);
       if (d.preset) {
         const slv = document.getElementById('selLocalVideo');
         slv.innerHTML = '';
@@ -1061,14 +1785,14 @@
           cg.appendChild(div);
         });
         document.getElementById('frameCountLbl').textContent = `${(d.preset.check_frames || []).length} 帧`;
-
         document.getElementById('txtVideoPrompt').value = d.preset.prompt || '';
+        document.getElementById('promptSourceLbl').textContent = d.preset.prompt_source || '默认母版';
         loadAssetPrompt('img1_corridor', false);
         renderImgSlots();
         updateCounts();
       }
       await onProjectChange();
-      addLog(`工作台就绪：已加载 ${STATE.videoModels.length} 个视频模型、${STATE.imageModels.length} 个生图模型。`);
+      addLog(`预演系统 V1.0 就绪：已加载 ${STATE.videoModels.length} 视频模型、${STATE.imageModels.length} 生图模型，2D 平面站位画板与五流派单选锁已激活。`);
     }
 
     async function onProjectChange() {
@@ -1157,7 +1881,7 @@
     function onVideoModelChange() {
       const val = document.getElementById('selVideoModel').value;
       const m = STATE.videoModels.find(x => x.value === val) || {};
-      fillSelect('selGenType', m.generate_types || ['ref2v', 't2v', 'i2v'], 'ref2v');
+      fillSelect('selGenType', m.generate_types || ['ref2v', 'video_edit', 't2v', 'i2v'], STATE.styleTrack === 'recov' ? 'video_edit' : 'ref2v');
       const resList = m.resolutions || ['480P', '720P', '1080P'];
       const preferRes = val === 'happywan'
         ? (resList.find(r => r.toUpperCase() === '720P') || resList[0])
@@ -1224,7 +1948,8 @@
         const refVid = document.getElementById('inpRefVideoUrl').value.trim();
         const refImgs = STATE.imgSlots.map(s => s.url.trim()).filter(Boolean);
         const params = { generate_type: gtype, resolution: res, aspect_ratio: ratio, duration: dur };
-        if (refVid) params.ref_videos = [refVid];
+        if (STATE.previsMode === '3d' && refVid) params.ref_videos = [refVid];
+        else if (STATE.styleTrack === 'recov' && refVid) params.ref_videos = [refVid];
         if (refImgs.length) params.ref_images = refImgs;
         document.getElementById('modeSummary').textContent = `${model} · ${gtype} · ${res} · ${dur}s`;
         return { kind: 'video', project_id, model, title, prompt: document.getElementById('txtVideoPrompt').value, params };
@@ -1251,12 +1976,16 @@
     }
 
     async function runQA() {
-      addLog('正在调用本地知识库脚本运行三联质检...');
-      const r = await fetch('/api/qa/run', {
-        method: 'POST', headers: {'Content-Type': 'application/json'},
-        body: JSON.stringify({ prompt: document.getElementById('txtVideoPrompt').value, track: document.getElementById('selTrack').value })
-      });
-      const d = await r.json();
+      addLog(`正在按「${TRACK_META[STATE.styleTrack].badge}」物理隔离流派运行三联质检...`);
+      const qaTrack = TRACK_META[STATE.styleTrack]?.qaTrack || 'clay';
+      const [r1] = await Promise.all([
+        fetch('/api/qa/run', {
+          method: 'POST', headers: {'Content-Type': 'application/json'},
+          body: JSON.stringify({ prompt: document.getElementById('txtVideoPrompt').value, track: qaTrack })
+        }),
+        runSanitizer(false),
+      ]);
+      const d = await r1.json();
       if (!d.ok) return;
       const g = d.data;
       const setG = (id, item) => {
@@ -1267,9 +1996,10 @@
       setG('gErr', g.check_errors);
       setG('gCopy', g.check_copy);
       setG('gGrade', g.check_director_grade);
+      const prov = (g.kb_provenance || []).join(' ｜ ');
       document.getElementById('qaDetail').textContent =
-        `[check_errors]\n${g.check_errors.output}\n\n[check_copy]\n${g.check_copy.output}\n\n[director_grade]\n${g.check_director_grade.output}`;
-      addLog(`三联质检完成：错误=${g.check_errors.pass}, 查重=${g.check_copy.pass}, 导演级=${g.check_director_grade.pass}`);
+        `[本次主库真链溯源]\n${prov}\n\n[check_errors]\n${g.check_errors.output}\n\n[check_copy]\n${g.check_copy.output}\n\n[check_director_grade v5.4 · mode=${g.check_director_grade.mode || STATE.styleTrack}]\n${g.check_director_grade.output}`;
+      addLog(`三联质检完成（主库真链 mode=${g.check_director_grade.mode}）：错误=${g.check_errors.pass}, 查重=${g.check_copy.pass}, 导演级=${g.check_director_grade.pass}`);
     }
 
     async function openBlender() {
@@ -1308,8 +2038,7 @@
         const st = document.getElementById('refVideoState');
         st.textContent = '已绑定';
         st.className = 'slot-state bound';
-        saveWorkspaceState();
-        syncCmd();
+        saveWorkspaceState(); syncCmd();
         addLog('上传成功，已绑定到 @视频1。');
       } else {
         addLog('上传失败: ' + JSON.stringify(d));
@@ -1330,13 +2059,10 @@
         if (p.project_id === document.getElementById('selProject').value) opt.selected = true;
         sp.appendChild(opt);
       });
-      if (slotIdx !== null && slotIdx >= 0) {
-        document.getElementById('selPickerTargetSlot').value = String(slotIdx);
-      }
+      if (slotIdx !== null && slotIdx >= 0) document.getElementById('selPickerTargetSlot').value = String(slotIdx);
       document.getElementById('pickerModal').classList.add('open');
       loadPlatformAssets();
     }
-
     function setPickerKind(kind) {
       STATE.pickerKind = kind;
       document.getElementById('pkTabImg').classList.toggle('active', kind === 'image');
@@ -1344,10 +2070,7 @@
       document.getElementById('selPickerTargetSlot').style.display = kind === 'image' ? 'block' : 'none';
       loadPlatformAssets();
     }
-
-    function closePlatformPicker() {
-      document.getElementById('pickerModal').classList.remove('open');
-    }
+    function closePlatformPicker() { document.getElementById('pickerModal').classList.remove('open'); }
 
     async function loadPlatformAssets() {
       const pid = document.getElementById('selPickerProject').value;
@@ -1357,10 +2080,7 @@
       const d = await r.json();
       if (STATE.pickerKind === 'image') {
         const imgs = d.images || [];
-        if (!imgs.length) {
-          grid.innerHTML = '<div style="grid-column:1/-1; text-align:center; color:var(--muted); padding:28px;">该项目暂无平台图片资产。</div>';
-          return;
-        }
+        if (!imgs.length) { grid.innerHTML = '<div style="grid-column:1/-1; text-align:center; color:var(--muted); padding:28px;">该项目暂无平台图片资产。</div>'; return; }
         grid.innerHTML = imgs.map(a => `
           <div class="cloud-item" onclick="bindPlatformImage('${a.url}', '${(a.name || '').replace(/'/g,'')}')">
             <img src="${proxyImg(a.url)}" referrerpolicy="no-referrer" loading="lazy" />
@@ -1369,10 +2089,7 @@
         `).join('');
       } else {
         const vids = d.videos || [];
-        if (!vids.length) {
-          grid.innerHTML = '<div style="grid-column:1/-1; text-align:center; color:var(--muted); padding:28px;">该项目暂无平台视频资产。</div>';
-          return;
-        }
+        if (!vids.length) { grid.innerHTML = '<div style="grid-column:1/-1; text-align:center; color:var(--muted); padding:28px;">该项目暂无平台视频资产。</div>'; return; }
         grid.innerHTML = vids.map(v => `
           <div class="cloud-item" onclick="bindPlatformVideo('${v.url}', '${(v.name || '').replace(/'/g,'')}')">
             ${v.thumb_url ? `<img src="${proxyImg(v.thumb_url)}" referrerpolicy="no-referrer" loading="lazy" />` : `<div style="aspect-ratio:16/9; display:flex; align-items:center; justify-content:center; background:#07080a; color:var(--muted);">MP4</div>`}
@@ -1385,24 +2102,16 @@
     function bindPlatformImage(url, name) {
       const idx = Number(document.getElementById('selPickerTargetSlot').value);
       STATE.imgSlots[idx].url = url;
-      renderImgSlots();
-      saveWorkspaceState();
-      syncCmd();
-      closePlatformPicker();
+      renderImgSlots(); saveWorkspaceState(); syncCmd(); closePlatformPicker();
       addLog(`已绑定平台图片 -> ${STATE.imgSlots[idx].tag} (${name})`);
     }
-
     function bindPlatformVideo(url, name) {
       document.getElementById('inpRefVideoUrl').value = url;
       const st = document.getElementById('refVideoState');
-      st.textContent = '已绑定';
-      st.className = 'slot-state bound';
-      saveWorkspaceState();
-      syncCmd();
-      closePlatformPicker();
+      st.textContent = '已绑定'; st.className = 'slot-state bound';
+      saveWorkspaceState(); syncCmd(); closePlatformPicker();
       addLog(`已绑定平台视频 -> @视频1 (${name})`);
     }
-
     function openCanvas() {
       const pid = document.getElementById('selProject').value;
       if (pid) window.open(`https://www.updream.cn/canvas?project=${pid}`, '_blank');
@@ -1413,6 +2122,7 @@
       STATE.pendingPayload = p;
       document.getElementById('confirmKV').innerHTML = `
         <div class="k">任务类型</div><div class="v">${p.kind === 'video' ? '视频生成（扣积分）' : '参考图生成（扣积分）'}</div>
+        <div class="k">预演/流派</div><div class="v">${STATE.previsMode.toUpperCase()} 预演 · ${TRACK_META[STATE.styleTrack].badge}</div>
         <div class="k">目标项目</div><div class="v">${p.project_id}</div>
         <div class="k">所选模型</div><div class="v">${p.model}</div>
         <div class="k">完整参数</div><div class="v">${JSON.stringify(p.params)}</div>
@@ -1420,10 +2130,7 @@
       `;
       document.getElementById('confirmModal').classList.add('open');
     }
-
-    function closeConfirmModal() {
-      document.getElementById('confirmModal').classList.remove('open');
-    }
+    function closeConfirmModal() { document.getElementById('confirmModal').classList.remove('open'); }
 
     async function confirmAndExecute() {
       closeConfirmModal();
@@ -1463,9 +2170,7 @@
             stage.innerHTML = `<img style="max-height:260px; border-radius:6px; cursor:pointer;" src="${f.url}" onclick="openLightbox('${f.url}')" />`;
             if (f.remote_url && STATE.imgSlots[STATE.activeImgSlotIdx]) {
               STATE.imgSlots[STATE.activeImgSlotIdx].url = f.remote_url;
-              renderImgSlots();
-              saveWorkspaceState();
-              syncCmd();
+              renderImgSlots(); saveWorkspaceState(); syncCmd();
             }
           }
           refreshStatusOnly();
