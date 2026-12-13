@@ -393,6 +393,13 @@ try:
 except Exception as ex:  # noqa: BLE001
     errors.append(f"tools/search_kb.py 无法运行：{ex}")
 
+try:
+    import check_director_grade
+    if not check_director_grade.selftest():
+        errors.append("tools/check_director_grade.py 自检失败（见上方输出）")
+except Exception as ex:  # noqa: BLE001
+    errors.append(f"tools/check_director_grade.py 无法运行：{ex}")
+
 print(f"技能 {len(dirs)} 个：{', '.join(dirs)}")
 if agent_names:
     print(f"子智能体 {len(agent_names)} 个：{', '.join(agent_names)}")

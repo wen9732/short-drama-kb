@@ -362,14 +362,17 @@ def suite_context_budget():
 
 
 def suite_core_selftests():
-    """6. 核心验错与检索内置自检"""
+    """6. 核心验错、检索与程序化导演反降级门禁内置自检"""
+    import check_director_grade
     errs = []
     info = []
     if not check_errors.selftest():
         errs.append("check_errors.selftest() 失败")
     if not search_kb.selftest():
         errs.append("search_kb.selftest() 失败")
-    info.append("check_errors.selftest() & search_kb.selftest() 双绿灯 ✓")
+    if not check_director_grade.selftest():
+        errs.append("check_director_grade.selftest() 失败")
+    info.append("check_errors + search_kb + check_director_grade(v5.0 S+反降级门禁) 三绿灯 ✓")
     return errs, info
 
 
