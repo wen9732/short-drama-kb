@@ -1,0 +1,19 @@
+schema_version = "1.0.0"
+
+id = "open_previs_studio"
+version = "1.1.0"
+name = "Open-Previs Studio"
+tagline = "Open-source 3D Previs & Updream CLI bridge (Adila 8-Law Fission Edition)"
+maintainer = "Open-Previs Local"
+type = "add-on"
+blender_version_min = "5.0.0"
+
+license = [
+  "SPDX:GPL-3.0-or-later",
+]
+
+tags = ["Animation", "Camera", "Render"]
+
+[permissions]
+files = "Export Playblast MP4, camera preview PNGs, and import local FBX/GLB assets"
+network = "Invoke local Updream CLI or optional local Hunyuan3D-2 / TRELLIS.2 endpoint"
