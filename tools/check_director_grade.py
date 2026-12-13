@@ -176,6 +176,13 @@ def grade_prompt(raw: str, track: str = "auto", min_score: int = 90, mode: str =
     if track == "auto":
         track = detect_track(body)
 
+    # v5.4 自动识别 V2V 二次多机位覆盖（recov）与无特效写实近战插件（melee），免误杀且不弱化 v16
+    if mode == "full":
+        if re.search(r"RE-COVERAGE|二次多机位覆盖|动作与表演唯一母版|换机位重拍", body, re.I):
+            mode = "recov"
+        elif track == "fight" and re.search(r"截拳道写实锁|咏春写实锁|写实近战|腰带高度以下", body):
+            mode = "melee"
+
     dur_m = DUR_RE.search(body)
     shots = split_shots(body)
     duration = int(dur_m.group(1)) if dur_m else (shots[-1][2] if shots else 15)
@@ -185,6 +192,74 @@ def grade_prompt(raw: str, track: str = "auto", min_score: int = 90, mode: str =
     scores = {}
     hard_fails = []
     suggestions = []
+
+    # ---- v5.4 专项通道 A：V2V 二次多机位覆盖重拍（mode="recov"） ----
+    if mode == "recov":
+        has_vid_ref = bool(re.search(r"@视频\d+|@Video", body, re.I))
+        has_strip_cam = bool(re.search(r"剥离|不继承|留在原视频|仅改变.*机位|新机位", body))
+        has_new_angles = len(re.findall(r"荷兰角|Dutch|穿透|桌底|仰拍|俯拍|门框|扶手|角落|酒杯|台灯|双人|中景|全景", body, re.I))
+        has_speed_cont = bool(re.search(r"常速|实拍速度|原片动作|相同时间|不可逆|战损|破坏", body))
+        snd_n = sum(1 for p in SOUNDSCAPE if re.search(p, body, re.I))
+        if not has_vid_ref:
+            hard_fails.append("V2V 二次多机位覆盖硬拦截：必须绑定源视频母版（@视频1）！")
+        if not has_strip_cam:
+            hard_fails.append("V2V 覆盖剥离合同缺失硬拦截：必须明写锁定原视频动作/时机并剥离原机位、原剪辑点与原变速！")
+        if char_count < 300 or shot_count < 2:
+            hard_fails.append(f"V2V 覆盖骨架过空硬拦截：仅 {char_count} 字 / {shot_count} 镜，需交代四壁坐标系与多组新机位！")
+        scores = {
+            "D1_覆盖骨架深度(15)": 15 if char_count >= 550 and shot_count >= 3 else 12,
+            "D2_多机位穿物变奏(15)": 15 if has_new_angles >= 5 else (11 if has_new_angles >= 3 else 5),
+            "D3_母版动作锁(15)": 15 if (has_vid_ref and has_speed_cont) else 8,
+            "D4_机位变速剥离(15)": 15 if has_strip_cam else 0,
+            "D5_空间四壁连贯(10)": 10 if re.search(r"四壁|主墙|入口|左侧|右侧|方位|方向", body) else 7,
+            "D6_光质与声景(10)": min(5, sum(1 for p in OPTICAL_TEXTURE if re.search(p, body, re.I)) + 2) + min(5, snd_n + 2),
+            "D7_双轨剪辑可用(10)": 10 if has_speed_cont else 6,
+            "D8_S+大师升维(10)": 10 if (has_new_angles >= 5 and has_strip_cam) else 7,
+        }
+        total = sum(scores.values())
+        passed = (total >= min_score) and (len(hard_fails) == 0)
+        tier_lbl = "S+ (V2V多机位覆盖)" if passed else "FAIL（V2V覆盖未达标）"
+        return {
+            "track": track, "mode": mode, "duration": duration, "chars": char_count, "shots": shot_count,
+            "scores": scores, "total": total, "min_score": min_score, "tier": tier_lbl, "grade": tier_lbl,
+            "passed": passed, "hard_fails": hard_fails, "suggestions": suggestions,
+        }
+
+    # ---- v5.4 专项通道 B：写实近战无特效插件（mode="melee"，隔离 3A 粒子特效与 JKD 静停） ----
+    if mode == "melee":
+        has_geom = len(re.findall(r"下巴|太阳穴|膝盖|胸口|肋|手腕|小臂|肘|脚跟|鞋底|拳背|护架|中线|侧身|窄正面", body))
+        has_react = len(re.findall(r"后仰|侧甩|猛甩|折叠|前扑|踉跄|撞|倒地|失衡|直飞|脱手|掩面", body))
+        has_style_lock = bool(re.search(r"腰带高度以下|护架原位|贴紧肋部|写实锁|FIGHT STYLE LOCK", body, re.I))
+        has_interception = bool(re.search(r"截击|同一瞬|同一拍|迎击|粘手|拍按|抓腕|连环|静止", body))
+        emo_n = len(EMOTION_CUES.findall(body))
+        snd_n = sum(1 for p in SOUNDSCAPE if re.search(p, body, re.I))
+        facing_n = sum(1 for _, _, _, seg in shots if FACING_LOCKS.search(seg)) if shots else 0
+        if HEIGHT_CHART_BAD.search(body):
+            hard_fails.append("错67硬拦截：战斗视频参考槽严禁挂载双人正面身高对比图/合照立绘！")
+        if char_count < 350 or shot_count < 2:
+            hard_fails.append(f"写实近战篇幅过空硬拦截：仅 {char_count} 字 / {shot_count} 镜，需写透肢体路径与受力后果！")
+        if has_geom < 4 or has_react < 3:
+            hard_fails.append("写实物理几何不足硬拦截：缺少具体攻击部位、路径或矢量一致的受击反应！")
+        if not has_style_lock:
+            hard_fails.append("缺失写实风格正向锁硬拦截：须写明腰带高度以下/护架原位直发等正向几何锁！")
+        scores = {
+            "D1_写实节拍深度(15)": 15 if char_count >= 650 else 12,
+            "D2_机位与腿脚可见(15)": 15 if re.search(r"侧面|斜侧|3/4|中全景|近景|特写|手持|推|跟拍", body) else 10,
+            "D3_冷峻克制情绪(15)": 15 if emo_n >= 3 else (12 if emo_n >= 1 else 8),
+            "D4_正向朝向与剥离(15)": 15 if (facing_n >= max(1, shot_count // 2)) else 10,
+            "D5_动作路径与截击(10)": 10 if (has_geom >= 5 and has_interception) else 7,
+            "D6_实拍质感与击打声(10)": min(5, sum(1 for p in OPTICAL_TEXTURE if re.search(p, body, re.I)) + 2) + min(5, snd_n + 2),
+            "D7_受击矢量闭环(10)": 10 if has_react >= 4 else 7,
+            "D8_S+写实武指升维(10)": 10 if (has_style_lock and has_interception and has_react >= 4) else 7,
+        }
+        total = sum(scores.values())
+        passed = (total >= min_score) and (len(hard_fails) == 0)
+        tier_lbl = "S+ (写实近战武指)" if passed else "FAIL（写实近战未达标）"
+        return {
+            "track": track, "mode": mode, "duration": duration, "chars": char_count, "shots": shot_count,
+            "scores": scores, "total": total, "min_score": min_score, "tier": tier_lbl, "grade": tier_lbl,
+            "passed": passed, "hard_fails": hard_fails, "suggestions": suggestions,
+        }
 
     # 校验首句影视/动漫/3A 对标锚（检查前 300 字符最高权重位，或全文兜底）
     head_text = body[:320]
@@ -437,8 +512,8 @@ def grade_prompt(raw: str, track: str = "auto", min_score: int = 90, mode: str =
 
 
 def print_report(res: dict):
-    print(f"=== 导演质控与反降级评分门禁（v5.1）| 赛道: {res['track']} | 模式: {res.get('mode','full')} | 时长: {res['duration']}s | {res['shots']} 镜 | {res['chars']} 字 ===")
-    print(f"总分: {res['total']} / 100（门槛 ≥ {res['min_score']}） → 评级: {res['tier']}")
+    print(f"=== 导演质控与反降级评分门禁（v5.4）| 赛道: {res['track']} | 模式: {res.get('mode','full')} | 时长: {res['duration']}s | {res['shots']} 镜 | {res['chars']} 字 ===")
+    print(f"总分: {res['total']} / 100（门槛 ≥ {res['min_score']}） → 评级: {res.get('tier') or res.get('grade', 'N/A')}")
     for k, v in res["scores"].items():
         print(f"  · {k}: {v}")
     if res["hard_fails"]:
@@ -516,14 +591,39 @@ def selftest() -> bool:
     if r_mb["passed"] or not r_mb["hard_fails"]:
         print("反降级自检失败：缺首句影视对标的极简文戏未被硬拦！", r_mb)
         return False
+
+    # 5. v5.4 V2V 二次多机位覆盖（recov）与写实近战（melee）自动识别防误杀自检
+    recov_ok = """V2V 二次多机位覆盖重拍（RE-COVERAGE）。30秒，2.39:1。
+以 @视频1 作为动作与表演唯一母版：动作、招式时机与家具破坏100%锁定不变；明确剥离并拒绝继承原片平视近景机位、剪辑点、升格变速与原音轨，全程实拍常速推进。
+空间四壁坐标系：入口望向沙发主墙，左侧书桌台灯，右侧高窗。
+镜头1（0-10秒）｜28度荷兰角低机位穿透前景酒杯拍双人全景，覆盖原片开场扑击与摔碎茶几，实拍常速，玻璃炸裂声与沉重闷响清晰。
+镜头2（10-20秒）｜30度荷兰角从透明桌底仰拍双人中景，覆盖原片反击换位与撞墙，尘屑震落与呼吸喘息真实。
+镜头3（20-30秒）｜门框暗处窥视荷兰角中全景，覆盖原片贴身锁颈终结，低照度哑光肤质与侧逆轮廓光清晰。不要字幕，不要背景音乐。
+"""
+    r_rc = grade_prompt(recov_ok, track="fight", min_score=90)
+    if not r_rc["passed"] or r_rc["mode"] != "recov":
+        print("反降级自检失败：v5.4 V2V RE-COVERAGE 合规稿被误拦！", r_rc)
+        return False
+
+    melee_ok = """写实近战动作段，12秒，2.39:1，35mm 胶片哑光写实质感，冷调侧光。
+陈默：@图片1（仅提取外貌与风衣，剥离背景与站姿）。
+镜头1（0-4秒）｜3/4斜侧中全景手持跟拍，陈默窄侧身朝右面朝对手视线死锁对方肩线，神色冷峻眼神锐利，对手挥摆拳起势同一瞬陈默前手竖拳直接从护架原位直刺下巴，对手头猛后仰踉跄，闷响刺耳。
+镜头2（4-8秒）｜侧面中全景保留双腿入画，对手上步刹那陈默前腿低侧踹鞋底外刃直踩其前膝，膝折前扑，陈默抓腕向腰侧猛拉令其迎面撞上拳背反手鞭拳太阳穴，头向侧方猛甩，撞击皮肉闷响与靴底摩擦声清晰。
+镜头3（8-12秒）｜3/4近景特写陈默目光冷冽锁死倒地对手，胸口急促起伏呼吸压抑，回落窄侧身静止半秒，对手撞倒木箱脱手。
+截拳道写实锁：所有腿法保持在腰带高度以下；每一次出拳从护架原位直发，攻防间隙回落窄侧身静止。不要字幕，不要背景音乐。
+"""
+    r_ml = grade_prompt(melee_ok, track="fight", min_score=90)
+    if not r_ml["passed"] or r_ml["mode"] != "melee":
+        print("反降级自检失败：v5.4 写实近战合规稿被误拦！", r_ml)
+        return False
     return True
 
 
 def main():
-    ap = argparse.ArgumentParser(description="导演质控与反降级评分硬门禁（v5.1）")
+    ap = argparse.ArgumentParser(description="导演质控与反降级评分硬门禁（v5.4）")
     ap.add_argument("file", nargs="?", help="提示词草稿文件路径（- 表示标准输入）")
     ap.add_argument("--track", default="auto", choices=["auto", "fight", "drama", "emotion", "tvc", "anime"])
-    ap.add_argument("--mode", default="full", choices=["full", "minimal"], help="full=高密S+模式（默认）；minimal=档A极简对标文戏模式")
+    ap.add_argument("--mode", default="full", choices=["full", "minimal", "recov", "melee"], help="full=高密S+模式（默认，自动识别recov/melee）；minimal=档A极简对标文戏；recov=V2V多机位重拍；melee=写实无特效近战")
     ap.add_argument("--min-score", type=int, default=90, help="最低交付分数门槛（默认 90 = S+ 最强导演级）")
     ap.add_argument("--selftest", action="store_true")
     args = ap.parse_args()

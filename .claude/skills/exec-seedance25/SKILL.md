@@ -118,5 +118,8 @@ description: 执行层｜为豆包 Seedance 2.5 编写任何视频提示词时�
 ## 视频反推与二次重锻（按需读）
 - `references/视频反推与二次重锻工作流.md`：参考视频全要素拉片（`MODE A` 剧情+表演+分镜+动作+音画）、按镜属性四轨分流二次加工（`MODE B` 含反推动作六大废片洗毒对照表）、`S25-A/B/C/D` 四生产模式与 `@素材` 职责合同（`MODE C`）；配套 `工位/视频反推.md` 与 `cam-shot/references/反推镜头DNA与AI稳定性重建.md`。
 
+## 高阶实拍覆盖与站位工程（按需读）
+- `references/V2V二次多机位覆盖与平面站位工程.md`：V2V 二次多机位覆盖重拍（`RE-COVERAGE` 锁动作剥离机位变速双轨混剪）、空房 5 视角探索→2D 高位平面站位图单职剥离合同、前景遮挡藏变身、台词霸权律（`if timing drifts, the words win`）与 `Forward Extend` 尾帧真实态续拍。
+
 ## 独立任务支线（仅显式点名调用，绝不介入默认主线）
 - `references/Blender3D与白模预演调用体系.md`：配套独立支线 `工位/白模预演.md`（仅用户主动喊“白模预演 / 转白模 / 红蓝白模 / Blender 3D预演 / Three.js预演”时单独调起，含通用版 T1/T2 转白模脚本、T3/S1–S3 特定转化升级矩阵、二次 V2V 电影运镜重构、Blender `bpy` / Three.js 预演封装与 350–550 字净版脱壳换皮）。

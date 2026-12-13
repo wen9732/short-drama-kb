@@ -46,7 +46,7 @@ VISUAL_INDEX = os.path.join(ROOT, "原始素材", "art-image", "索引.md")
 # 赛道预设配置：输入题材直接映射对应案例索引、核心技法卡与必查 Bug 范围（严守三轨隔离）
 PRESETS = {
     "fight": {
-        "aliases": ("fight", "打斗", "动作", "战斗", "cg打斗", "追逐", "斗法", "御剑", "巨物", "无双", "割草", "国漫", "水墨", "纳米", "丝线", "气场", "闪帧", "冲击帧", "三色冲击帧", "硬切", "雾山", "符文", "文雅", "宗师", "技能轨迹", "轨迹", "追逐割草", "绝杀", "绝杀闭环", "朴实档", "奇观档", "蹬空爆步", "零过渡", "残骸", "v16", "全量引擎", "第一视角", "第二视角", "第三视角", "情绪打斗", "表情", "身高对比图", "敌我朝向", "电影对标", "影视对标", "对标", "杀戮都市", "火影忍者", "鬼泣"),
+        "aliases": ("fight", "打斗", "动作", "战斗", "cg打斗", "追逐", "斗法", "御剑", "巨物", "无双", "割草", "国漫", "水墨", "纳米", "丝线", "气场", "闪帧", "冲击帧", "三色冲击帧", "硬切", "雾山", "符文", "文雅", "宗师", "技能轨迹", "轨迹", "追逐割草", "绝杀", "绝杀闭环", "朴实档", "奇观档", "蹬空爆步", "零过渡", "残骸", "v16", "全量引擎", "第一视角", "第二视角", "第三视角", "情绪打斗", "表情", "身高对比图", "敌我朝向", "电影对标", "影视对标", "对标", "杀戮都市", "火影忍者", "鬼泣", "截拳道", "咏春", "写实格斗", "街头肉搏", "反手拳", "多机位重拍", "recov"),
         "title": "打斗 / 3A动作 / 史诗打斗v16全量核心 / 无双割草 / 雾山硬切 / 巨物赛道",
         "track": "视频执行线（exec-seedance25 + fight-combat v16全量引擎）",
         "case_indexes": [
@@ -58,6 +58,7 @@ PRESETS = {
         "skill_refs": [
             ".claude/skills/fight-combat/references/史诗打斗v16全量核心引擎.md",
             ".claude/skills/exec-seedance25/references/影视对标锚点与双档骨架法.md",
+            ".claude/skills/exec-seedance25/references/V2V二次多机位覆盖与平面站位工程.md",
             ".claude/skills/fight-combat/SKILL.md",
             ".claude/skills/fight-combat/references/3A动作导演实战操控手册.md",
             ".claude/skills/fight-combat/references/打斗审核.md",
@@ -66,6 +67,7 @@ PRESETS = {
             ".claude/skills/fight-combat/references/无双割草与高燃风格化技法.md",
             ".claude/skills/fight-combat/references/国漫七系特效视觉内核库.md",
             ".claude/skills/fight-combat/references/武学流派与兵器招式库.md",
+            ".claude/skills/fight-combat/references/写实近战截拳道与咏春独立插件卡.md",
             ".claude/skills/fight-combat/references/连招突进与攻防技法库.md",
             ".claude/skills/fight-combat/references/受力破坏与特效.md",
             ".claude/skills/fight-combat/references/多人调度与近战拆招.md",
@@ -95,7 +97,9 @@ PRESETS = {
         ],
         "skill_refs": [
             ".claude/skills/exec-seedance25/references/影视对标锚点与双档骨架法.md",
+            ".claude/skills/exec-seedance25/references/V2V二次多机位覆盖与平面站位工程.md",
             ".claude/skills/perf-restrained/SKILL.md",
+            ".claude/skills/perf-restrained/references/Tigran五阶表演调度与活眼任务卡.md",
             ".claude/skills/perf-explosive/SKILL.md",
             ".claude/skills/genre-korean-noir/SKILL.md",
             ".claude/skills/cam-director/references/导演库总表.md",
@@ -173,6 +177,7 @@ PRESETS = {
         "skill_refs": [
             ".claude/skills/exec-seedance25/SKILL.md",
             ".claude/skills/exec-seedance25/references/影视对标锚点与双档骨架法.md",
+            ".claude/skills/exec-seedance25/references/V2V二次多机位覆盖与平面站位工程.md",
             ".claude/skills/exec-seedance25/references/剧本转分镜通用路线.md",
             ".claude/skills/exec-seedance25/references/通用写法工作流与示范.md",
             ".claude/skills/exec-seedance25/references/经典标杆修订示范集.md",
@@ -196,12 +201,13 @@ PRESETS = {
         "extra_audit": None,
     },
     "image": {
-        "aliases": ("image", "生图", "美术", "人设", "三视图", "四宫格", "场景图", "定调", "伪透视", "海报"),
-        "title": "美学图像独立赛道（三轨隔离 · 仅生图）",
+        "aliases": ("image", "生图", "美术", "人设", "定妆", "三视图", "四宫格", "场景图", "空景", "资产图", "润色", "洗图", "重打光", "质感前置", "定调", "伪透视", "海报"),
+        "title": "美学图像独立赛道（三轨隔离 · 仅生图 · 零口令自动润色）",
         "track": "独立图片线（art-image，严禁混入视频/音频规则）",
         "case_indexes": [],
         "skill_refs": [
             ".claude/skills/art-image/SKILL.md",
+            ".claude/skills/art-image/references/质感前置与场景美学自动润色引擎.md",
             ".claude/skills/art-image/references/生图提示词手册.md",
             ".claude/skills/art-image/references/电影感生图流派与分模型模板.md",
             ".claude/skills/cam-shot/references/非真人与顶级CG全局视觉定调库.md",
@@ -227,7 +233,7 @@ PRESETS = {
         "extra_audit": None,
     },
     "reverse": {
-        "aliases": ("reverse", "反推", "视频反推", "拉片", "复刻", "1:1", "反推强化", "二次加工", "重锻", "modea", "modeb", "modec"),
+        "aliases": ("reverse", "反推", "视频反推", "拉片", "复刻", "1:1", "反推强化", "二次加工", "重锻", "modea", "modeb", "modec", "多机位重拍", "换机位重拍", "recov", "re-coverage"),
         "title": "全题材视频反推 × 四轨分流二次导演重锻枢纽（剧情/表演/分镜/动作）",
         "track": "视频执行线总枢纽（工位/视频反推.md → exec-seedance25 + cam-shot + perf-* + fight-combat）",
         "case_indexes": [
@@ -239,6 +245,7 @@ PRESETS = {
         ],
         "skill_refs": [
             ".claude/skills/exec-seedance25/references/视频反推与二次重锻工作流.md",
+            ".claude/skills/exec-seedance25/references/V2V二次多机位覆盖与平面站位工程.md",
             ".claude/skills/cam-shot/references/反推镜头DNA与AI稳定性重建.md",
             ".claude/skills/fight-combat/SKILL.md",
             ".claude/skills/fight-combat/references/3A动作导演实战操控手册.md",
@@ -255,6 +262,7 @@ PRESETS = {
             ".claude/skills/cam-transitions/references/导演实战转场进阶句式库.md",
             ".claude/skills/cam-transitions/references/情绪音效与声音桥设计库.md",
             ".claude/skills/perf-restrained/SKILL.md",
+            ".claude/skills/perf-restrained/references/Tigran五阶表演调度与活眼任务卡.md",
             ".claude/skills/perf-explosive/SKILL.md",
         ],
         "bug_ids": [
@@ -278,6 +286,7 @@ PRESETS = {
             ".claude/skills/cam-shot/references/情绪节奏卡点与反平淡接口.md",
             ".claude/skills/script-shanyin/references/genre-wonder-emotion-craft.md",
             ".claude/skills/perf-restrained/SKILL.md",
+            ".claude/skills/perf-restrained/references/Tigran五阶表演调度与活眼任务卡.md",
             ".claude/skills/cam-shot/references/镜头配方.md",
             ".claude/skills/cam-shot/references/叙事运镜机制.md",
             ".claude/skills/cam-shot/references/摄影机状态与连贯.md",
@@ -315,6 +324,7 @@ PRESETS = {
         "skill_refs": [
             ".claude/skills/exec-seedance25/references/Blender3D与白模预演调用体系.md",
             ".claude/skills/exec-seedance25/references/影视对标锚点与双档骨架法.md",
+            ".claude/skills/exec-seedance25/references/V2V二次多机位覆盖与平面站位工程.md",
             ".claude/skills/exec-seedance25/SKILL.md",
             "原始素材/art-image/索引.md",
         ],
