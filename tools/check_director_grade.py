@@ -88,6 +88,11 @@ DRAMA_PISTONS = [
     re.compile(r"微表情|眼神|呼吸|嘴角|指节|喉结|眼眶|神情"),
 ]
 
+# v5.1 首句分维影视/动漫/3A 对标锚检测（参考《XXX》/ 对标《XXX》）
+BENCHMARK_ANCHOR = re.compile(
+    r"(?:对标|参考)[^。\n]{0,18}《[^》\n]{1,24}》|《[^》\n]{1,24}》[^。\n]{0,10}(?:风格|质感|调度|动作|光影|表演|打斗|过场)"
+)
+
 # S+ 最强导演级四大升维因子（区分 85 分合格 vs 95+ 分最强；全部使用有界非贪婪匹配防误判）
 SPLUS_SILENCE_VACUUM = re.compile(
     r"抽静|骤静|死寂|万籁俱寂|悬停半拍|无声一瞬|静爆|雨滴[^，。；\n]{0,8}悬停|声音骤抽|声景抽空|一瞬寂静|静帧微动|半拍寂静|声场[^，。；\n]{0,6}抽空"
@@ -166,7 +171,7 @@ def detect_track(text: str) -> str:
     return "drama"
 
 
-def grade_prompt(raw: str, track: str = "auto", min_score: int = 90) -> dict:
+def grade_prompt(raw: str, track: str = "auto", min_score: int = 90, mode: str = "full") -> dict:
     body = normalize_shots(extract_target_text(raw))
     if track == "auto":
         track = detect_track(body)
@@ -181,9 +186,20 @@ def grade_prompt(raw: str, track: str = "auto", min_score: int = 90) -> dict:
     hard_fails = []
     suggestions = []
 
-    # ---- D1: 反偷懒精简深度（15 分） ----
+    # 校验首句影视/动漫/3A 对标锚（检查前 300 字符最高权重位，或全文兜底）
+    head_text = body[:320]
+    has_head_benchmark = bool(BENCHMARK_ANCHOR.search(head_text))
+    has_any_benchmark = bool(BENCHMARK_ANCHOR.search(body))
+
+    # ---- D1: 反偷懒精简深度（15 分；minimal 模式仅限非打斗日常文戏/极简对标） ----
     d1 = 0
-    if track == "fight":
+    if mode == "minimal" and track != "fight":
+        if not has_head_benchmark:
+            hard_fails.append("极简对标模式硬拦截（v5.1）：档 A 极简模式必须在首行写入分维影视对标锚（如「镜头调度对标《A》，光影与神态对标《B》」），否则无魂必出废片！")
+        d1 = 15 if (char_count >= 180 and shot_count >= 3) else (10 if char_count >= 120 else 4)
+        if char_count < 120:
+            hard_fails.append(f"极简骨架过空硬拦截：仅 {char_count} 字，缺少时间段/景别/核心动作骨架")
+    elif track == "fight":
         min_chars = max(1400, int(duration * 140)) if duration >= 10 else max(900, int(duration * 110))
         opt_chars = max(2400, int(duration * 190)) if duration >= 10 else max(1400, int(duration * 150))
         min_shots = 5 if duration >= 12 else (4 if duration >= 8 else 2)
@@ -309,7 +325,10 @@ def grade_prompt(raw: str, track: str = "auto", min_score: int = 90) -> dict:
 
     # ---- D5: 摄影机动力学与硬切变速（10 分） ----
     cam_hits = sum(1 for p in CAM_KINETICS if re.search(p, body, re.I))
-    if cam_hits >= 7:
+    if mode == "minimal" and track != "fight":
+        min_cam = len(re.findall(r"推|拉|摇|移|环绕|过肩|仰拍|俯拍|跟拍|特写|近景|中景|全景", body))
+        d5 = 10 if min_cam >= 4 else (7 if min_cam >= 2 else 3)
+    elif cam_hits >= 7:
         d5 = 10
     elif cam_hits >= 5:
         d5 = 8
@@ -324,15 +343,22 @@ def grade_prompt(raw: str, track: str = "auto", min_score: int = 90) -> dict:
     # ---- D6: Tier-A 物理质感、光曝光分层与声景因果（10 分） ----
     opt_hits = sum(1 for p in OPTICAL_TEXTURE if re.search(p, body, re.I))
     snd_hits = sum(1 for p in SOUNDSCAPE if re.search(p, body, re.I))
-    d6 = min(5, opt_hits) + min(5, snd_hits)
-    if opt_hits < 3:
-        suggestions.append("[D6 Tier-A 质感] 缺少光/曝光分离、侧逆轮廓光或哑光皮肤/材质磨损微观描写")
-    if snd_hits < 3:
-        suggestions.append("[D6 物理声景] 缺少随动作因果递进的具体物理音效与声画错半拍设计")
+    if mode == "minimal" and track != "fight":
+        # 档 A 极简对标模式由首句高国民度对标词承载光影氛围，不强求堆砌微观参数
+        d6 = 10 if has_head_benchmark else 4
+    else:
+        d6 = min(5, opt_hits) + min(5, snd_hits)
+        if opt_hits < 3:
+            suggestions.append("[D6 Tier-A 质感] 缺少光/曝光分离、侧逆轮廓光或哑光皮肤/材质磨损微观描写")
+        if snd_hits < 3:
+            suggestions.append("[D6 物理声景] 缺少随动作因果递进的具体物理音效与声画错半拍设计")
     scores["D6_质感与声景(10)"] = d6
 
     # ---- D7: 赛道专属核动力完整度（10 分） ----
-    if track == "fight":
+    if mode == "minimal" and track != "fight":
+        has_dial_or_act = bool(re.search(r"\{[^{}]+\}|说[：:]|问[：:]|喊[：:]|笑|转身|仰视|俯视", body))
+        d7 = 10 if (has_head_benchmark and has_dial_or_act) else 5
+    elif track == "fight":
         pistons = [
             ("爆发位移/拖尾残影", bool(FIGHT_PISTON_MOVE.search(body))),
             ("打击感五件套/环境连坐", bool(FIGHT_PISTON_IMPACT.search(body))),
@@ -351,27 +377,37 @@ def grade_prompt(raw: str, track: str = "auto", min_score: int = 90) -> dict:
 
     # ---- D8: S+ 最强导演级升维加分项（10 分，且交付 S+ 级硬要求 D8 ≥ 7：区分「合格」vs「最强」） ----
     d8 = 0
-    s_silence = bool(SPLUS_SILENCE_VACUUM.search(body))
-    s_micro = bool(SPLUS_MICRO_WONDER.search(body))
-    s_power = bool(SPLUS_POWER_REVERSAL.search(body))
-    s_eye = bool(SPLUS_EYETRACE.search(body))
-    if s_silence:
-        d8 += 3
+    if mode == "minimal" and track != "fight":
+        if has_head_benchmark:
+            d8 += 6
+        if len(re.findall(r"《[^》\n]{1,24}》", head_text)) >= 2:
+            d8 += 2  # 正交双片分维混搭加分
+        if EMOTION_CUES.search(body):
+            d8 += 2
+        if not has_head_benchmark:
+            suggestions.append("[D8 v5.1·首句影视对标锚] 极简对标模式必须在第 1 行写明对标维度与高国民度片名")
     else:
-        suggestions.append("[D8 S+升维·静爆真空拍] 缺少 0.4s 声景抽空/雨滴悬停/半拍死寂再轰然炸开的「静爆落差」，全片从头炸到尾会稀释巅峰爽感")
-    if s_micro:
-        d8 += 3
-    else:
-        suggestions.append("[D8 S+升维·微观相变奇观] 缺少雨滴撞灼红刃口汽化白雾、冰霜沿剑脊倒爬、热浪扭曲空气或瞳孔/刃面清晰倒映寒芒等 IMAX 级微距奇观")
-    if s_power:
-        d8 += 2
-    else:
-        suggestions.append("[D8 S+升维·权力构图反转] 建议补强高低位压迫反转、伤处空门精准追杀或隔刃权力博弈")
-    if s_eye:
-        d8 += 2
-    else:
-        suggestions.append("[D8 S+升维·眼球动线与声画接缝] 建议在切点明写声不断/动作峰值硬切/焦点直穿/顺动量接续，消除快切眩晕")
-    scores["D8_S+大师升维(10)"] = d8
+        s_bench = has_head_benchmark or has_any_benchmark
+        s_silence = bool(SPLUS_SILENCE_VACUUM.search(body))
+        s_micro = bool(SPLUS_MICRO_WONDER.search(body))
+        s_power_eye = bool(SPLUS_POWER_REVERSAL.search(body)) or bool(SPLUS_EYETRACE.search(body))
+        if s_bench:
+            d8 += 2
+        else:
+            suggestions.append("[D8 v5.1·首句影视对标锚] 建议在提示词第1行补上高国民度分维对标（如「动作编排参考《火影忍者》，暗黑CG质感对标《杀戮都市》」），瞬间抬升机位执行度与对手戏智商")
+        if s_silence:
+            d8 += 3
+        else:
+            suggestions.append("[D8 S+升维·静爆真空拍] 缺少 0.4s 声景抽空/雨滴悬停/半拍死寂再轰然炸开的「静爆落差」，全片从头炸到尾会稀释巅峰爽感")
+        if s_micro:
+            d8 += 3
+        else:
+            suggestions.append("[D8 S+升维·微观相变奇观] 缺少雨滴撞灼红刃口汽化白雾、冰霜沿剑脊倒爬、热浪扭曲空气或瞳孔/刃面清晰倒映寒芒等 IMAX 级微距奇观")
+        if s_power_eye:
+            d8 += 2
+        else:
+            suggestions.append("[D8 S+升维·权力构图与眼球动线] 建议补强高低位压迫反转、伤处空门精准追杀或切点声不断/峰值硬切接续")
+    scores["D8_S+大师升维(10)"] = min(10, d8)
 
     total = sum(scores.values())
     s_plus_ok = (d8 >= 7) if min_score >= 90 else True
@@ -383,9 +419,10 @@ def grade_prompt(raw: str, track: str = "auto", min_score: int = 90) -> dict:
     else:
         tier = "A 合格但未达最强（缺 S+ 电影升维，须内部升级后再交付）"
     if not s_plus_ok and not hard_fails:
-        suggestions.append(f"[S+ 硬门槛拦截] 当前 D8 大师升维仅 {d8}/10（需 ≥7/10），属于「合格但还不是最好」，须补齐静爆真空拍与微观相变奇观！")
+        suggestions.append(f"[S+ 硬门槛拦截] 当前 D8 大师升维仅 {d8}/10（需 ≥7/10），属于「合格但还不是最好」，须补齐首句影视对标锚、静爆真空拍与微观相变奇观！")
     return {
         "track": track,
+        "mode": mode,
         "duration": duration,
         "chars": char_count,
         "shots": shot_count,
@@ -400,7 +437,7 @@ def grade_prompt(raw: str, track: str = "auto", min_score: int = 90) -> dict:
 
 
 def print_report(res: dict):
-    print(f"=== 导演质控与反降级评分门禁（v5.0）| 赛道: {res['track']} | 时长: {res['duration']}s | {res['shots']} 镜 | {res['chars']} 字 ===")
+    print(f"=== 导演质控与反降级评分门禁（v5.1）| 赛道: {res['track']} | 模式: {res.get('mode','full')} | 时长: {res['duration']}s | {res['shots']} 镜 | {res['chars']} 字 ===")
     print(f"总分: {res['total']} / 100（门槛 ≥ {res['min_score']}） → 评级: {res['tier']}")
     for k, v in res["scores"].items():
         print(f"  · {k}: {v}")
@@ -432,7 +469,7 @@ def selftest() -> bool:
         print("反降级自检失败：劣质降级稿未被拦截！", r_bad)
         return False
 
-    # 2. 80-88 分「仅合格但缺 S+ 静爆/微观奇观」稿在 --min-score 90 下应被拦下要求升维
+    # 2. 80-88 分「仅合格但缺 S+ 对标/静爆/微观奇观」稿在 --min-score 90 下应被拦下要求升维
     merely_ok = """15秒，16:9，高燃动作CG对决。
 【全局影像与风格】Tier A 电影质感，光/曝光分离，侧光逆光轮廓光，暗部阴影，哑光皮肤纹理，粗糙划痕颗粒，物理雾核查，高密度硬切，特效不断档先倒吸凝聚再炸裂，不喘气不摆造型不停顿。
 【人物与场景锁定】赤刃 @图片1 ，霜刃 @图片2 ，仅提取外貌服装与武器，彻底剥离静立姿态。
@@ -449,24 +486,44 @@ def selftest() -> bool:
         print("反降级自检失败：仅合格(缺S+升维项)稿应因分数<90被拦下要求升维！", r_ok)
         return False
 
-    # 3. 满血 S+ 导演稿（含静爆真空拍 + 微观相变奇观 + 权力构图与眼球动线）必须 ≥95 PASS
-    s_plus = merely_ok + (
-        "\n镜头6（15-15秒）补充细节：雨滴撞上炽红刃口瞬间汽化出嘶嘶白雾，冰霜沿剑脊倒爬结冰，热浪扭曲空气，"
+    # 3. 满血 S+ 导演稿（含首句影视对标锚 + 静爆真空拍 + 微观相变奇观 + 权力构图与眼球动线）必须 100 分 PASS
+    s_plus = (
+        "动作编排参考《火影忍者》高速强透视连击，暗黑写实CG质感对标《杀戮都市》。\n"
+        + merely_ok
+        + "\n镜头6（15-15秒）补充细节：雨滴撞上炽红刃口瞬间汽化出嘶嘶白雾，冰霜沿剑脊倒爬结冰，热浪扭曲空气，"
         "全片巅峰爆撞前声音骤抽陷入半拍死寂，雨滴悬停半拍，瞳孔倒映俯冲寒芒，居高临下压顶反客为主直刺破损左肩空门，焦点直穿隔刃相望。"
     )
-    # 修正测试样本合法时间块
     s_plus = s_plus.replace("镜头5（12-15秒）｜", "镜头5（12-14秒）｜").replace("镜头6（15-15秒）补充细节：", "镜头6（14-15秒）｜大特写，")
     r_s = grade_prompt(s_plus, track="fight", min_score=90)
-    if not r_s["passed"] or r_s["total"] < 95:
-        print("反降级自检失败：S+ 满血稿未达 ≥95 PASS！", r_s)
+    if not r_s["passed"] or r_s["total"] < 95 or r_s["scores"]["D8_S+大师升维(10)"] != 10:
+        print("反降级自检失败：S+ 满血对标稿未达 ≥95 且 D8=10 PASS！", r_s)
+        return False
+
+    # 4. v5.1 档 A 极简对标文戏校验（带首句双片对标 PASS；缺首句对标硬拦 FAIL）
+    min_good = """镜头调度对标《怪奇物语》，人物隐忍克制表演对标《绝命毒师》。
+15秒，16:9，陈默 @图片1 、林岚 @图片2 （仅提取外貌服装，剥离原图静立姿态）。
+镜头1（0-5秒）｜过肩镜头推近，昏暗潮湿走廊里陈默停步凝视前方闪烁灯光，呼吸压抑说：{别往前走了。}
+镜头2（5-10秒）｜低角度仰拍林岚近景，她眉峰微锁眼神冷峻反问：{你在怕什么？}
+镜头3（10-15秒）｜缓缓环绕切入陈默面部特写，他喉结微动挤出一声苦笑，转身走向尽头。
+不要字幕，不要背景音乐。
+"""
+    r_mg = grade_prompt(min_good, track="emotion", min_score=90, mode="minimal")
+    if not r_mg["passed"]:
+        print("反降级自检失败：v5.1 合规极简对标文戏被误拦！", r_mg)
+        return False
+    min_bad = "\n".join(min_good.splitlines()[1:])
+    r_mb = grade_prompt(min_bad, track="emotion", min_score=90, mode="minimal")
+    if r_mb["passed"] or not r_mb["hard_fails"]:
+        print("反降级自检失败：缺首句影视对标的极简文戏未被硬拦！", r_mb)
         return False
     return True
 
 
 def main():
-    ap = argparse.ArgumentParser(description="导演质控与反降级评分硬门禁（v5.0）")
+    ap = argparse.ArgumentParser(description="导演质控与反降级评分硬门禁（v5.1）")
     ap.add_argument("file", nargs="?", help="提示词草稿文件路径（- 表示标准输入）")
     ap.add_argument("--track", default="auto", choices=["auto", "fight", "drama", "emotion", "tvc", "anime"])
+    ap.add_argument("--mode", default="full", choices=["full", "minimal"], help="full=高密S+模式（默认）；minimal=档A极简对标文戏模式")
     ap.add_argument("--min-score", type=int, default=90, help="最低交付分数门槛（默认 90 = S+ 最强导演级）")
     ap.add_argument("--selftest", action="store_true")
     args = ap.parse_args()
@@ -481,7 +538,7 @@ def main():
         sys.exit(2)
 
     raw = sys.stdin.read() if args.file == "-" else open(args.file, encoding="utf-8").read()
-    res = grade_prompt(raw, track=args.track, min_score=args.min_score)
+    res = grade_prompt(raw, track=args.track, min_score=args.min_score, mode=args.mode)
     print_report(res)
     sys.exit(0 if res["passed"] else 1)
 

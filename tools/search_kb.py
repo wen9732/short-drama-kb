@@ -46,7 +46,7 @@ VISUAL_INDEX = os.path.join(ROOT, "原始素材", "art-image", "索引.md")
 # 赛道预设配置：输入题材直接映射对应案例索引、核心技法卡与必查 Bug 范围（严守三轨隔离）
 PRESETS = {
     "fight": {
-        "aliases": ("fight", "打斗", "动作", "战斗", "cg打斗", "追逐", "斗法", "御剑", "巨物", "无双", "割草", "国漫", "水墨", "纳米", "丝线", "气场", "闪帧", "冲击帧", "三色冲击帧", "硬切", "雾山", "符文", "文雅", "宗师", "技能轨迹", "轨迹", "追逐割草", "绝杀", "绝杀闭环", "朴实档", "奇观档", "蹬空爆步", "零过渡", "残骸", "v16", "全量引擎", "第一视角", "第二视角", "第三视角", "情绪打斗", "表情", "身高对比图", "敌我朝向"),
+        "aliases": ("fight", "打斗", "动作", "战斗", "cg打斗", "追逐", "斗法", "御剑", "巨物", "无双", "割草", "国漫", "水墨", "纳米", "丝线", "气场", "闪帧", "冲击帧", "三色冲击帧", "硬切", "雾山", "符文", "文雅", "宗师", "技能轨迹", "轨迹", "追逐割草", "绝杀", "绝杀闭环", "朴实档", "奇观档", "蹬空爆步", "零过渡", "残骸", "v16", "全量引擎", "第一视角", "第二视角", "第三视角", "情绪打斗", "表情", "身高对比图", "敌我朝向", "电影对标", "影视对标", "对标", "杀戮都市", "火影忍者", "鬼泣"),
         "title": "打斗 / 3A动作 / 史诗打斗v16全量核心 / 无双割草 / 雾山硬切 / 巨物赛道",
         "track": "视频执行线（exec-seedance25 + fight-combat v16全量引擎）",
         "case_indexes": [
@@ -57,6 +57,7 @@ PRESETS = {
         ],
         "skill_refs": [
             ".claude/skills/fight-combat/references/史诗打斗v16全量核心引擎.md",
+            ".claude/skills/exec-seedance25/references/影视对标锚点与双档骨架法.md",
             ".claude/skills/fight-combat/SKILL.md",
             ".claude/skills/fight-combat/references/3A动作导演实战操控手册.md",
             ".claude/skills/fight-combat/references/打斗审核.md",
@@ -93,6 +94,7 @@ PRESETS = {
             "范例/TVC/索引.md",
         ],
         "skill_refs": [
+            ".claude/skills/exec-seedance25/references/影视对标锚点与双档骨架法.md",
             ".claude/skills/perf-restrained/SKILL.md",
             ".claude/skills/perf-explosive/SKILL.md",
             ".claude/skills/genre-korean-noir/SKILL.md",
@@ -160,7 +162,7 @@ PRESETS = {
         "extra_audit": ".claude/skills/exec-cg-animation/references/动漫短剧常见Bug推导与防翻车手册.md",
     },
     "drama": {
-        "aliases": ("drama", "短剧", "连载", "科幻", "悬疑", "国风", "修仙", "怪兽", "末日", "短剧视感", "强视感", "激进机位", "侧45度", "空间限位", "群像", "反规则", "软化预算", "手持", "转场", "转场裂变", "遮挡换人", "换装转场", "旋转跨年代", "微观跳实景", "防融化", "eyetrace", "构图裂变", "运镜裂变", "视差", "短边窒息", "镜内重构", "防漂移"),
+        "aliases": ("drama", "短剧", "连载", "科幻", "悬疑", "国风", "修仙", "怪兽", "末日", "短剧视感", "强视感", "激进机位", "侧45度", "空间限位", "群像", "反规则", "软化预算", "手持", "转场", "转场裂变", "遮挡换人", "换装转场", "旋转跨年代", "微观跳实景", "防融化", "eyetrace", "构图裂变", "运镜裂变", "视差", "短边窒息", "镜内重构", "防漂移", "电影对标", "影视对标", "对标", "极简对标", "怪奇物语", "低俗小说", "绯闻女孩", "死侍"),
         "title": "连载短剧 / 科幻悬疑 / 国风修仙赛道",
         "track": "视频执行线（exec-seedance25）",
         "case_indexes": [
@@ -170,6 +172,7 @@ PRESETS = {
         ],
         "skill_refs": [
             ".claude/skills/exec-seedance25/SKILL.md",
+            ".claude/skills/exec-seedance25/references/影视对标锚点与双档骨架法.md",
             ".claude/skills/exec-seedance25/references/剧本转分镜通用路线.md",
             ".claude/skills/exec-seedance25/references/通用写法工作流与示范.md",
             ".claude/skills/exec-seedance25/references/经典标杆修订示范集.md",
