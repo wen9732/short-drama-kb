@@ -307,6 +307,20 @@ PRESETS = {
         "bug_ids": ["错01", "错02", "错05", "错06", "错07", "错08", "错14", "错24", "错25"],
         "extra_audit": None,
     },
+    "clay": {
+        "aliases": ("clay", "白模", "白膜", "白模预演", "白膜预演", "转白模", "转白膜", "红蓝白模", "3d白模", "blender", "blender3d", "three.js", "threejs", "白模换皮", "脱壳换皮", "二次v2v"),
+        "title": "独立支线｜Blender 3D / 白模预演调用体系（单独任务包，不介入默认主线）",
+        "track": "独立支线任务（工位/白模预演.md → 实拍转白模通用/特化脚本 × 二次V2V运镜 × Blender/Three.js预演 × 350–550字净版换皮）",
+        "case_indexes": [],
+        "skill_refs": [
+            ".claude/skills/exec-seedance25/references/Blender3D与白模预演调用体系.md",
+            ".claude/skills/exec-seedance25/references/影视对标锚点与双档骨架法.md",
+            ".claude/skills/exec-seedance25/SKILL.md",
+            "原始素材/art-image/索引.md",
+        ],
+        "bug_ids": ["错67", "错66", "错60", "错55"],
+        "extra_audit": None,
+    },
 }
 
 
