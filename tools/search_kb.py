@@ -331,6 +331,25 @@ PRESETS = {
         "bug_ids": ["错67", "错66", "错60", "错55"],
         "extra_audit": None,
     },
+    "kling45": {
+        "aliases": ("kling45", "kling4.5", "kling 4.5", "可灵4.5", "可灵45", "可灵打斗", "全能参考", "特摄升级"),
+        "title": "独立分支｜Kling 4.5 Preview 强衔接狂暴动作与全能参考引擎（隔离 Seedance 2.5）",
+        "track": "Kling 4.5 独立执行线（工位/可灵45导演.md → exec-kling45 × fight-combat 写实近战与克制特效，不跑 check_errors.py）",
+        "case_indexes": [],
+        "skill_refs": [
+            ".claude/skills/exec-kling45/SKILL.md",
+            ".claude/skills/exec-kling45/references/Kling45强衔接与全能参考实战引擎.md",
+            ".claude/skills/fight-combat/references/写实近战截拳道与咏春独立插件卡.md",
+            ".claude/skills/fight-combat/references/受力破坏与特效.md",
+            ".claude/skills/fight-combat/references/3A动作导演实战操控手册.md",
+            ".claude/skills/fight-combat/references/连招突进与攻防技法库.md",
+            ".claude/skills/cam-shot/references/空间与调度.md",
+            ".claude/skills/cam-shot/references/非真人与顶级CG全局视觉定调库.md",
+            ".claude/skills/cam-shot/references/反推镜头DNA与AI稳定性重建.md",
+        ],
+        "bug_ids": [],
+        "extra_audit": None,
+    },
 }
 
 
